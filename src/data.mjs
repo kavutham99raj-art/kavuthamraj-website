@@ -31,6 +31,13 @@ export const profile = {
     "My work runs from research and audits through information architecture, interaction design, design systems and handoff. I write handoff notes for accessibility (WCAG 2.1 AA) so it survives into code, and an MBA in Business Analytics keeps me asking what a design change does to the numbers.",
     "I prototype in Figma, Framer and Claude, and I take designs to code myself. Recently I designed and built QR Raj, a live QR-code app, with Claude Code and React, from first screen to production.",
   ],
+  // About: one short lede and the three words of the headline, each with one line of proof
+  aboutLede: "The hard, unglamorous parts of software: dense tables, approvals, payroll and billing. 5+ years, often as the only designer.",
+  roles: [
+    { w: "designer", t: "Designer", d: "Trained in design and visual communication. Research to handoff, with accessibility notes that survive into code." },
+    { w: "analyst", t: "Analyst", d: "An MBA in Business Analytics, so every design change comes with a question: what does it do to the numbers?" },
+    { w: "builder", t: "Builder", d: "I take designs to code. QR Raj is live, designed and built by me with Claude Code and React.", href: "#qr-raj", cta: "See QR Raj" },
+  ],
   industries: ["Sports", "Retail", "E-commerce", "Healthcare", "AI", "Accounts & Finance"],
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kavuthamraj/" },
@@ -225,8 +232,8 @@ export const skills = [
 ];
 
 export const education = [
-  { title: "Online MBA, Business Analytics", org: "SRM Institute of Science and Technology", dates: "2023 to 2025" },
   { title: "B.Sc., Design & Visual Communication", org: "PSG College of Arts and Science, Coimbatore", dates: "2018 to 2021" },
+  { title: "Online MBA, Business Analytics", org: "SRM Institute of Science and Technology", dates: "2023 to 2025" },
   { title: "User Experience (UX) Design certificate", org: "Google", dates: "" },
 ];
 

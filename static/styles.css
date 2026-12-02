@@ -2567,3 +2567,42 @@ p,li,dd{text-wrap:pretty}
 .reveal.in .hl-build::before,html:not(.js) .hl-build::before{transform:scaleX(1)}
 .reveal.in .hl-build,html:not(.js) .hl-build{color:var(--cream)}
 @media (prefers-reduced-motion:reduce){.hl-build::before{transition:none;transform:scaleX(1)}}
+
+/* About v2: short lede, three role lines, and a marker that glides between the headline's three words */
+.ab-h{position:relative;isolation:isolate}
+.ab-w{position:relative;display:inline-block;transition:color .45s var(--ease)}
+.ab-mark{position:absolute;z-index:-1;border-radius:.12em;background:var(--ink);rotate:-1.2deg;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.7,0,.2,1) .35s,left .55s var(--ease),top .55s var(--ease),width .55s var(--ease),height .55s var(--ease)}
+.ab-h.in .ab-mark{transform:scaleX(1)}
+.ab-h.in[data-on="designer"] [data-w="designer"],.ab-h.in[data-on="analyst"] [data-w="analyst"],.ab-h.in[data-on="builder"] [data-w="builder"]{color:var(--cream)}
+.ab-h.in [data-w]{transition-delay:.2s}
+html:not(.js) .ab-h [data-w="builder"]{background:var(--ink);color:var(--cream)}
+.about-copy .ab-lede{margin:0 0 var(--s6);font:500 clamp(22px,2.1vw,30px)/1.4 var(--sans);letter-spacing:-.02em;color:var(--ink);max-width:28ch}
+.ab-roles{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.ab-role{position:relative;display:grid;grid-template-columns:40px 140px minmax(0,1fr);align-items:baseline;gap:var(--s4);padding:var(--s5) var(--s4) var(--s5) 0;border-bottom:1px solid var(--line);cursor:default;outline:none;transition:padding .5s var(--ease)}
+.ab-role::before{content:"";position:absolute;inset:0 0 0 -16px;z-index:-1;border-radius:var(--r-sm);background:var(--surface);opacity:0;scale:.98;transition:opacity .4s,scale .5s var(--ease)}
+.ab-role.is-on{padding-left:var(--s3)}
+.ab-role.is-on::before{opacity:1;scale:1}
+.ab-role:focus-visible::before{opacity:1;box-shadow:0 0 0 2px var(--accent)}
+.ab-n{font:400 13px/1 var(--display);color:var(--mut)}
+.ab-role b{font:400 clamp(18px,1.6vw,22px)/1.2 var(--display);text-transform:uppercase;color:var(--ink)}
+.ab-role.is-on b{color:var(--accent)}
+.ab-role p{margin:0;font-size:16px;line-height:1.6;color:var(--body)}
+.ab-link{display:inline-flex;gap:6px;margin-left:4px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.ab-link span{transition:translate .3s var(--ease)}
+.ab-link:hover span{translate:3px 0}
+@media (prefers-reduced-motion:reduce){.ab-mark,.ab-w,.ab-role{transition:none}}
+@media (max-width:700px){
+  .ab-role{grid-template-columns:32px minmax(0,1fr);gap:4px var(--s3)}
+  .ab-role p{grid-column:2}
+  .ab-lede{max-width:none}
+}
+
+/* Education: the design degree leads as a full-width dark tile; the MBA and certificate sit smaller below */
+.bento .b-edu{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);min-width:0;align-items:end;gap:var(--s3) var(--s7);background:var(--night);color:var(--cream)}
+.bento .b-edu .label{grid-column:1/-1;color:var(--cream-mut)}
+.bento .b-edu h3{font-size:clamp(28px,3.6vw,52px);line-height:1.04;color:var(--cream)}
+.bento .b-edu h3 em{display:block;font-style:normal;color:#D4906F}
+.bento .b-edu p:last-child{color:var(--cream-mut);text-align:right}
+.bento .b-edu-sm{grid-column:span 3}
+@media (max-width:1100px){.bento .b-edu{grid-column:1/-1}.bento .b-edu-sm{grid-column:span 1}}
+@media (max-width:700px){.bento .b-edu{grid-template-columns:1fr}.bento .b-edu h3{font-size:min(6.4vw,28px)}.bento .b-edu p:last-child{text-align:left}}

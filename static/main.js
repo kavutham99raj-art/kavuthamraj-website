@@ -721,3 +721,28 @@ const onScroll = (fn) => {
     io.observe(p.querySelector(".x2u-stage"));
   });
 })();
+// About: the dark marker in "Designer, analyst, builder." glides to the word whose role line is hovered or focused.
+(() => {
+  const h = document.querySelector(".ab-h");
+  if (!h) return;
+  const mark = h.querySelector(".ab-mark"), roles = document.querySelectorAll(".ab-role");
+  const place = (w) => {
+    const el = h.querySelector(`.ab-w[data-w="${w}"]`);
+    if (!el) return;
+    h.dataset.on = w;
+    const pad = el.offsetHeight * 0.12;
+    Object.assign(mark.style, { left: el.offsetLeft - pad + "px", top: el.offsetTop + "px", width: el.offsetWidth + pad * 2 + "px", height: el.offsetHeight + "px" });
+    roles.forEach((r) => r.classList.toggle("is-on", r.dataset.w === w));
+  };
+  const rest = () => place("builder");
+  roles.forEach((r) => {
+    r.addEventListener("pointerenter", () => place(r.dataset.w));
+    r.addEventListener("focusin", () => place(r.dataset.w));
+    r.addEventListener("click", () => place(r.dataset.w));
+  });
+  document.querySelector(".ab-roles").addEventListener("pointerleave", rest);
+  h.classList.add("has-mark");
+  rest();
+  addEventListener("resize", () => place(h.dataset.on));
+  document.fonts && document.fonts.ready.then(() => place(h.dataset.on));
+})();

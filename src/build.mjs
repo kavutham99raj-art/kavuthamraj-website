@@ -576,8 +576,11 @@ ${header("")}
 <section id="about" class="sec">
   <div class="wrap">
     <div class="about">
-      <div>${frame("06", "About")}<h2 class="krona h2 reveal">Designer, <em>analyst,</em> <span class="hl-build">builder.</span></h2></div>
-      <div class="about-copy">${profile.about.map((t) => `<p class="reveal">${esc(t)}</p>`).join("")}</div>
+      <div>${frame("06", "About")}<h2 class="krona h2 ab-h reveal" data-on="builder"><span class="ab-w" data-w="designer">Designer,</span> <em class="ab-w" data-w="analyst">analyst,</em> <span class="ab-w" data-w="builder">builder.</span><i class="ab-mark" aria-hidden="true"></i></h2></div>
+      <div class="about-copy">
+        <p class="ab-lede reveal">${esc(profile.aboutLede)}</p>
+        <ol class="ab-roles">${profile.roles.map((r, i) => `<li class="ab-role reveal${r.w === "builder" ? " is-on" : ""}" data-w="${r.w}" tabindex="0" style="--d:${i * 90}ms"><span class="ab-n">0${i + 1}</span><b>${esc(r.t)}</b><p>${esc(r.d)}${r.href ? ` <a class="ab-link" href="${esc(r.href)}">${esc(r.cta)} <span aria-hidden="true">→</span></a>` : ""}</p></li>`).join("")}</ol>
+      </div>
     </div>
     <div class="bento" id="skills">
       ${skillTile(skills[0], 0, "b-design")}
@@ -596,8 +599,8 @@ ${header("")}
       ${skillTile(skills[5], 5)}
       ${education.map((e, i) => `<article class="tile-b ${i ? "b-edu-sm" : "b-edu"} reveal">
         <p class="label">${i ? (e.dates ? "Degree" : "Certificate") : "Education"}</p>
-        <h3${i ? "" : ' class="krona"'}>${i ? esc(e.title) : "MBA, <em>Business Analytics.</em>"}</h3>
-        <p>${i ? "" : `${esc(e.title.replace(/,.*/, ""))} · `}${esc(e.org)}${e.dates ? ` · ${esc(e.dates.replace(" to ", "–"))}` : ""}</p>
+        <h3${i ? "" : ' class="krona"'}>${i ? esc(e.title) : `${esc(e.title.split(", ")[0])}, <em>${esc(e.title.split(", ").slice(1).join(", "))}.</em>`}</h3>
+        <p>${esc(e.org)}${e.dates ? ` · ${esc(e.dates.replace(" to ", "–"))}` : ""}</p>
       </article>`).join("")}
     </div>
   </div>
