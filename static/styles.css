@@ -2782,3 +2782,8 @@ html:not(.js) .ab-h [data-w="builder"]{background:var(--ink);color:var(--cream)}
 .big-proof .proof-src,.big-proof .proof-src a{color:var(--rust)}
 .big-proof>div+div{border-left-color:var(--line)}
 @media (max-width:560px){.big-proof>div+div{border-top-color:var(--line)}}
+/* hero: full-bleed dark stage, and the headline breaks after "software" */
+.hero.night{margin:0;border-radius:0}
+.hero-lead{max-width:none}
+@media (min-width:901px){.hero-copy{grid-column:1/9}.hero-lead{white-space:nowrap}}
+@media (max-width:560px){.hero.night{margin:0;border-radius:0}}

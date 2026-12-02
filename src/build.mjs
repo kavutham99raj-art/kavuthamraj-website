@@ -457,7 +457,7 @@ ${header("")}
       </figure>
       <div class="hero-copy rise" style="--d:220ms">
         <p class="hero-kicker label">Senior UI/UX &amp; Product Designer · 5+ years</p>
-        <p class="hero-lead">${rich(heroCopy.lead).replace("complex", `<span class="jumble"><span class="sr-only">complex</span><span aria-hidden="true">${[..."complex"].map((ch, i) => `<i style="--r:${[-14, 9, -6, 12, -10, 7, -12][i]}deg;--y:${[-.18, .12, -.08, .16, -.14, .1, -.06][i]}em">${ch}</i>`).join("")}</span></span>`)}</p>
+        <p class="hero-lead">${rich(heroCopy.lead).replace(" <em>", "<br> <em>").replace("complex", `<span class="jumble"><span class="sr-only">complex</span><span aria-hidden="true">${[..."complex"].map((ch, i) => `<i style="--r:${[-14, 9, -6, 12, -10, 7, -12][i]}deg;--y:${[-.18, .12, -.08, .16, -.14, .1, -.06][i]}em">${ch}</i>`).join("")}</span></span>`)}</p>
         <div class="hero-cta"><a class="btn solid lg" href="#work">See the work</a><a class="chev-link" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
       </div>
       <div class="hero-cred rise" style="--d:300ms"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul><button class="grid-btn" type="button" aria-pressed="false">Show grid <kbd>G</kbd></button></div>
