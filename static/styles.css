@@ -2606,3 +2606,62 @@ html:not(.js) .ab-h [data-w="builder"]{background:var(--ink);color:var(--cream)}
 .bento .b-edu-sm{grid-column:span 3}
 @media (max-width:1100px){.bento .b-edu{grid-column:1/-1}.bento .b-edu-sm{grid-column:span 1}}
 @media (max-width:700px){.bento .b-edu{grid-template-columns:1fr}.bento .b-edu h3{font-size:min(6.4vw,28px)}.bento .b-edu p:last-child{text-align:left}}
+
+/* ---------- Hero v2: editorial layout, a stronger headline, and three small surprises ---------- */
+@media (min-width:901px){
+  .hero{padding-bottom:var(--s7)}
+  .hero-copy{grid-column:1/7;margin-top:var(--s7);align-self:start}
+  .hero-photo{grid-column:8/-1;grid-row:2;margin-top:var(--s7);height:auto;min-height:0;aspect-ratio:4/4.4;align-self:start}
+}
+.hero-lead{font-size:clamp(30px,3.5vw,54px);line-height:1.08;letter-spacing:-.03em;max-width:15em}
+.hero-sub{margin-top:var(--s5)}
+/* surprise 1: the letters of "complex" arrive scattered, settle, and scatter again under the pointer */
+.jumble{display:inline-block;white-space:nowrap;cursor:default}
+.jumble i{display:inline-block;font-style:normal;rotate:var(--r);translate:0 var(--y);transition:rotate .6s cubic-bezier(.34,1.56,.64,1),translate .6s cubic-bezier(.34,1.56,.64,1)}
+.jumble.is-set i{rotate:0deg;translate:0 0}
+.jumble.is-set i:nth-child(2){transition-delay:.04s}.jumble.is-set i:nth-child(3){transition-delay:.08s}.jumble.is-set i:nth-child(4){transition-delay:.12s}.jumble.is-set i:nth-child(5){transition-delay:.16s}.jumble.is-set i:nth-child(6){transition-delay:.2s}.jumble.is-set i:nth-child(7){transition-delay:.24s}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* surprise 2: Figma's size label under the selected frame, kept live as the photo resizes */
+.sel-size{position:absolute;left:50%;bottom:-30px;translate:-50% 0;padding:3px 7px;border-radius:4px;background:var(--accent);color:#fff;font:600 11px/1.2 var(--sans);font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;animation:fade-up .4s var(--ease) 1.6s both}
+/* surprise 3: an Orders card that flips between cluttered and clean, acting out the headline */
+.untangle{position:absolute;left:clamp(-56px,-3.4vw,-20px);bottom:10%;z-index:5;display:flex;flex-direction:column;gap:8px;width:clamp(200px,17vw,250px);padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 48px -24px rgba(23,18,15,.45),0 2px 6px rgba(23,18,15,.06);animation:fade-up .6s var(--ease) 2.4s both}
+.ut-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;font-size:12px}
+.ut-hd b{font-weight:600;color:var(--ink)}
+.ut-chip{position:relative;display:grid;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;overflow:hidden;transition:background .5s,color .5s}
+.ut-chip span{grid-area:1/1;transition:opacity .4s,translate .4s var(--ease)}
+.ut-row{display:grid;grid-template-columns:8px 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:4px;padding:6px 8px;border-radius:8px;background:var(--canvas);transition:translate .7s cubic-bezier(.34,1.4,.64,1),rotate .7s cubic-bezier(.34,1.4,.64,1),background .5s;transition-delay:calc(var(--i) * 50ms)}
+.ut-dot{grid-row:1/3;width:8px;height:8px;border-radius:50%;transition:background .5s}
+.ut-b1,.ut-b2{display:block;height:5px;border-radius:3px;background:var(--ink);transition:width .7s var(--ease),opacity .5s,background .5s}
+.ut-b1{grid-column:2}
+.ut-b2{grid-column:2;opacity:.35}
+.ut-pill{grid-column:3;grid-row:1/3;width:30px;height:12px;border-radius:999px;transition:background .5s,width .5s}
+.ut-spin{position:absolute;right:14px;bottom:-12px;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--mut);background:var(--surface);animation:ut-spin 1s linear infinite;transition:opacity .4s,scale .4s}
+@keyframes ut-spin{to{rotate:360deg}}
+/* cluttered: rows knocked out of line, widths all over, warning dots and a spinner */
+.untangle[data-s="mess"] .ut-row{translate:var(--mx) 0;rotate:var(--mr)}
+.untangle[data-s="mess"] .ut-b1{width:var(--w1)}
+.untangle[data-s="mess"] .ut-b2{width:var(--w2);opacity:.6}
+.untangle[data-s="mess"] .ut-dot{background:#c2410c}
+.untangle[data-s="mess"] .ut-row:nth-child(odd) .ut-dot{background:#d97706}
+.untangle[data-s="mess"] .ut-pill{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);width:22px}
+.untangle[data-s="mess"] .ut-chip{background:#fbe9e2;color:#9a3412}
+.untangle[data-s="mess"] .ut-c2{opacity:0;translate:0 100%}
+/* clean: one column, one rhythm, one colour */
+.untangle[data-s="clean"] .ut-row{translate:0 0;rotate:0deg}
+.untangle[data-s="clean"] .ut-b1{width:62%}
+.untangle[data-s="clean"] .ut-b2{width:38%}
+.untangle[data-s="clean"] .ut-dot{background:#2f8a4a}
+.untangle[data-s="clean"] .ut-pill{background:#dcefe2}
+.untangle[data-s="clean"] .ut-chip{background:#e3f1e7;color:#1f6b38}
+.untangle[data-s="clean"] .ut-c1{opacity:0;translate:0 -100%}
+.untangle[data-s="clean"] .ut-spin{opacity:0;scale:.4}
+.still .ut-spin{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.jumble i,.ut-row,.ut-b1,.ut-b2{transition:none}.ut-spin{animation:none}}
+@media (max-width:900px){
+  .untangle{left:-12px;bottom:-28px;width:200px;padding:12px}
+  .hero-photo{margin-bottom:72px}
+}
+@media (max-width:560px){
+  .untangle{width:190px;left:-14px;bottom:-56px;scale:.8;transform-origin:0 100%}
+  .sel-size{display:none}
+}

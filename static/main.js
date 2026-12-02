@@ -746,3 +746,28 @@ const onScroll = (fn) => {
   addEventListener("resize", () => place(h.dataset.on));
   document.fonts && document.fonts.ready.then(() => place(h.dataset.on));
 })();
+/* hero: "complex" settles into place once the page is up and scatters again under the pointer;
+   the little Orders card flips between cluttered and clean; the photo's selection shows its live size, like Figma */
+(() => {
+  const root = document.documentElement;
+  const jumble = document.querySelector(".jumble");
+  if (jumble) {
+    const settle = () => jumble.classList.add("is-set");
+    if (reduceMotion) settle();
+    else {
+      const wait = () => (root.classList.contains("intro-run") ? setTimeout(wait, 200) : setTimeout(settle, 500));
+      wait();
+      jumble.addEventListener("pointerenter", () => jumble.classList.remove("is-set"));
+      jumble.addEventListener("pointerleave", () => setTimeout(settle, 250));
+    }
+  }
+  const card = document.querySelector(".untangle");
+  if (card) {
+    if (reduceMotion) card.dataset.s = "clean";
+    else setInterval(() => { if (!root.classList.contains("still")) card.dataset.s = card.dataset.s === "mess" ? "clean" : "mess"; }, 2800);
+  }
+  const img = document.querySelector(".hero-photo .hp-img"), size = document.querySelector(".sel-size");
+  if (img && size && "ResizeObserver" in window) {
+    new ResizeObserver(([e]) => { const r = e.contentRect; size.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`; }).observe(img);
+  }
+})();
