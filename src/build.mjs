@@ -576,7 +576,7 @@ ${header("")}
 <section id="about" class="sec">
   <div class="wrap">
     <div class="about">
-      <div>${frame("06", "About")}<h2 class="krona h2 reveal">Designer, <em>analyst, builder.</em></h2></div>
+      <div>${frame("06", "About")}<h2 class="krona h2 reveal">Designer, <em>analyst,</em> <span class="hl-build">builder.</span></h2></div>
       <div class="about-copy">${profile.about.map((t) => `<p class="reveal">${esc(t)}</p>`).join("")}</div>
     </div>
     <div class="bento" id="skills">

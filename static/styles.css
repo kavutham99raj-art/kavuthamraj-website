@@ -2560,3 +2560,10 @@ p,li,dd{text-wrap:pretty}
   .ax-go{opacity:1;scale:1;width:34px;height:34px}
   .ax-end{padding:var(--s8) var(--gut) var(--s7)}
 }
+
+/* About headline: "builder." gets a marker swipe in place of the accent colour */
+.hl-build{position:relative;display:inline-block;color:var(--ink);transition:color .4s .85s;z-index:0;padding:0 .12em;margin-left:-.12em}
+.hl-build::before{content:"";position:absolute;inset:.04em -.02em -.02em;z-index:-1;border-radius:.12em;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.7,0,.2,1) .35s;rotate:-1.2deg}
+.reveal.in .hl-build::before,html:not(.js) .hl-build::before{transform:scaleX(1)}
+.reveal.in .hl-build,html:not(.js) .hl-build{color:var(--cream)}
+@media (prefers-reduced-motion:reduce){.hl-build::before{transition:none;transform:scaleX(1)}}
