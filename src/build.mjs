@@ -418,8 +418,9 @@ ${header("")}
 <main id="main">
 <section class="hero">
   <div class="wrap">
-    <p class="avail rise"><i aria-hidden="true"></i><span>${profile.availability.split(" · ").map((t, i) => (i ? esc(t) : `<b>${esc(t)}</b>`)).join('<span class="avail-sep"> · </span>')}</span></p>
+    <p class="avail rise"><i aria-hidden="true"></i><span>${profile.availability.split(" · ").map((t, i) => (i ? `<span class="avail-it">${i > 1 ? '<span class="avail-sep"> · </span>' : '<span class="avail-sep"> · </span>'}${esc(t)}</span>` : `<b>${esc(t)}</b>`)).join("")}</span></p>
     <div class="hero-stage">
+      <div class="grid-ov" aria-hidden="true">${"<i></i>".repeat(12)}</div>
       <h1 class="hero-name"><span class="disp hero-first"><span class="line"><span class="ln" style="--d:60ms">${esc(profile.headline[0])}</span></span></span><span class="disp hero-last">${esc(profile.headline[1])}</span></h1>
       <figure class="hero-photo rise" style="--d:160ms">
         <span class="hp-img"><img src="profile.webp" alt="Portrait of ${esc(profile.name)}" width="944" height="1132" decoding="async" fetchpriority="high"></span>
@@ -431,7 +432,7 @@ ${header("")}
         <p class="hero-lead">${rich(heroCopy.lead).replace("complex", `<span class="jumble"><span class="sr-only">complex</span><span aria-hidden="true">${[..."complex"].map((ch, i) => `<i style="--r:${[-14, 9, -6, 12, -10, 7, -12][i]}deg;--y:${[-.18, .12, -.08, .16, -.14, .1, -.06][i]}em">${ch}</i>`).join("")}</span></span>`)}</p>
         <div class="hero-cta"><a class="btn solid lg" href="#work">See the work</a><a class="chev-link" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
       </div>
-      <div class="hero-cred rise" style="--d:300ms"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul></div>
+      <div class="hero-cred rise" style="--d:300ms"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul><button class="grid-btn" type="button" aria-pressed="false">Show grid <kbd>G</kbd></button></div>
     </div>
   </div>
 </section>

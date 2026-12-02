@@ -771,3 +771,16 @@ const onScroll = (fn) => {
     new ResizeObserver(([e]) => { const r = e.contentRect; size.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`; }).observe(img);
   }
 })();
+/* hero: press G (or the button) to show the 12-column layout grid the hero sits on, like Figma's layout grid */
+(() => {
+  const btn = document.querySelector(".grid-btn");
+  if (!btn) return;
+  const root = document.documentElement;
+  const toggle = () => { const on = root.classList.toggle("show-grid"); btn.setAttribute("aria-pressed", String(on)); btn.firstChild.textContent = on ? "Hide grid " : "Show grid "; };
+  btn.addEventListener("click", toggle);
+  addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "g" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    toggle();
+  });
+})();
