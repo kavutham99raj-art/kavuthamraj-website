@@ -1072,40 +1072,80 @@ ${header(r)}
 ${footer(r)}`;
 };
 
-const archive = () => `${head({ title: `Archive: more work and concepts | ${profile.brand}`, desc: "More product design work by Kavuthamraj: client projects from two days to three months, plus self-initiated concepts.", path: "/archive.html" })}
+const archive = () => {
+  const items = archiveAll().map((p) => ({ p, c: framerCases[p.case] || {}, concept: isConcept(framerCases[p.case] || {}) }));
+  const nClient = items.filter((x) => !x.concept).length, nConcept = items.length - nClient;
+  const deck = ARCHIVE_DECK.map((k) => items.find((x) => x.p.key === k)).filter(Boolean);
+  const name = (p) => SHORT[p.key] || p.title.split(":")[0];
+  return `${head({ title: `Archive: more work and concepts | ${profile.brand}`, desc: "More product design work by Kavuthamraj: client projects from two days to three months, plus self-initiated concepts.", path: "/archive.html" })}
 ${header("")}
-<main id="main">
-<div class="wrap case-head canvas-pad"><p class="frame"><span>Archive</span> More work</p><h1 class="case-h1">Everything <em>else.</em></h1><p class="case-sum">The three flagship case studies are on the <a href="index.html#work">home page</a>. Here is the rest: shorter client projects, and concepts kept for range.</p></div>
-<section class="sec sec-tight archive">
-  <div class="wrap">
-    <div class="sec-head row">
-      <div>${frame("01", "Client work")}<h2 class="krona h2 reveal">Shorter <em>engagements.</em></h2></div>
-      <p class="sec-lede reveal">Client work from two days to three months: payroll, a sports ERP, data products, e-commerce and healthcare.</p>
+<main id="main" class="ax">
+<section class="wrap ax-hero-wrap">
+  <div class="ax-hero">
+    <div class="ax-copy">
+      <a class="ax-back" href="index.html#work"><span aria-hidden="true">←</span> The three flagship case studies</a>
+      <p class="label ax-k">Archive · ${items.length} projects</p>
+      <h1 class="krona ax-h1">Everything <em>else.</em></h1>
+      <p class="ax-lede">Shorter client work, from two days to three months, and concepts kept for range. Payroll, a sports ERP, e-commerce, healthcare onboarding and more.</p>
+      <dl class="ax-stats">
+        <div><dt>${items.length}</dt><dd>projects</dd></div>
+        <div><dt>${nClient}</dt><dd>client projects</dd></div>
+        <div><dt>${nConcept}</dt><dd>concepts</dd></div>
+      </dl>
     </div>
-    <div class="tiles">
-      ${clientWork().map((p, i) => {
-        const c = framerCases[p.case] || {};
-        return `<a class="tile reveal" href="work/${esc(p.case)}.html" style="--d:${(i % 3) * 80}ms">
-        <span class="tile-img"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:560px) 82vw, (max-width:900px) 45vw, 400px")} alt="" width="1200" height="900" loading="lazy" decoding="async"></span>
-        <span class="tile-meta label">${esc([c.client, durText(c.duration)].filter(Boolean).join(" · "))}</span>
-        <strong>${esc(p.title)}</strong></a>`;
-      }).join("")}
+    <div class="ax-deck" aria-hidden="true">${deck.map(({ p }, i) => `<span class="ax-dcard" style="--i:${i}"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:700px) 60vw, 360px")} alt="" width="1200" height="900" decoding="async" fetchpriority="${i === deck.length - 1 ? "high" : "low"}"><b>${esc(name(p))}</b></span>`).join("")}</div>
+    <div class="ar-ticker ax-ticker" aria-hidden="true"><span>${[0, 1].map(() => items.map(({ p }) => `<i>${esc(name(p))}</i>`).join("")).join("")}</span></div>
+  </div>
+</section>
+
+<section class="wrap ax-list" aria-labelledby="ax-list-t">
+  <div class="ax-bar">
+    <h2 class="ax-list-t" id="ax-list-t">All projects</h2>
+    <div class="ax-filter" role="group" aria-label="Filter projects">
+      <button type="button" aria-pressed="true" data-f="all">All <span>${items.length}</span></button>
+      <button type="button" aria-pressed="false" data-f="client">Client work <span>${nClient}</span></button>
+      <button type="button" aria-pressed="false" data-f="concept">Concepts <span>${nConcept}</span></button>
     </div>
-    <div class="concepts reveal">
-      <p class="label">Concepts and explorations <span>Self-initiated or time-boxed, kept for range</span></p>
-      <ul class="concept-grid">${concepts().map((p) => {
-        const c = framerCases[p.case] || {};
-        return `<li><a class="concept" href="work/${esc(p.case)}.html">
-          <span class="concept-img"><img ${pic("", `work/${thumb(p.cover).replace("covers/", "covers/600/")}`, "300px")} alt="" width="600" height="600" loading="lazy" decoding="async"><span class="concept-time">${esc(durText(c.duration))}</span></span>
-          <span class="concept-body"><strong>${esc(p.title)}</strong><span>${esc(p.tags.slice(0, 2).join(" · "))}</span></span>
-          <i aria-hidden="true">↗</i>
-        </a></li>`;
-      }).join("")}</ul>
-    </div>
+  </div>
+  <ol class="ax-grid">
+    ${items.map(({ p, c, concept }, i) => `<li class="ax-item reveal" data-kind="${concept ? "concept" : "client"}" style="--d:${(i % 3) * 70}ms">
+      <a class="ax-card" href="work/${esc(p.case)}.html">
+        <span class="ax-img"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:700px) 92vw, (max-width:1100px) 46vw, 380px")} alt="" width="1200" height="900" loading="lazy" decoding="async"><span class="ax-kind${concept ? " is-concept" : ""}">${concept ? "Concept" : "Client work"}</span></span>
+        <span class="ax-body">
+          <span class="ax-meta"><span class="ax-num">${String(i + 1).padStart(2, "0")}</span>${esc([concept ? "" : c.client, durText(c.duration)].filter(Boolean).join(" · ") || "Client project")}</span>
+          <strong>${esc(p.title)}</strong>
+          <span class="ax-tags">${p.tags.slice(0, 3).map((t) => `<em>${esc(t)}</em>`).join("")}</span>
+        </span>
+        <i class="ax-go" aria-hidden="true">→</i>
+      </a>
+    </li>`).join("\n    ")}
+  </ol>
+</section>
+
+<section class="wrap ax-end">
+  <div class="ax-end-in">
+    <p class="label">Start with the best</p>
+    <h2 class="krona">Three flagship <em>case studies.</em></h2>
+    <ul>${homeFeatured.map((f) => `<li><a href="${esc(f.href)}">${f.logo ? `<img src="${esc(withVer(f.logo))}" alt="" loading="lazy" decoding="async">` : ""}<span><b>${esc(f.name)}</b><small>${esc(f.what)}</small></span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
   </div>
 </section>
 </main>
+<script>
+(() => {
+  const btns = document.querySelectorAll(".ax-filter button"), items = document.querySelectorAll(".ax-item");
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    items.forEach((it) => { it.hidden = b.dataset.f !== "all" && it.dataset.kind !== b.dataset.f; });
+  }));
+  // a soft spotlight that follows the pointer across each card
+  document.querySelectorAll(".ax-card").forEach((c) => c.addEventListener("pointermove", (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }));
+})();
+</script>
 ${footer("")}`;
+};
 
 // The 30-second summary card: shared by the generated case pages and the hand-built Cyberdine page.
 const briefCard = (b) => b ? `<div class="brief" role="region" aria-labelledby="brief-t" style="--brief-acc:${esc(b.acc)}">
