@@ -413,10 +413,38 @@ const homeLd = { "@context": "https://schema.org", "@graph": [
 const rows = heatRows();
 const streak = rows.reduce((t, r) => t + r.cells.filter((n) => n > 0).length, 0);
 const nowCell = [new Date().getFullYear(), new Date().getMonth()];
+// Hero lens: a tangled wireframe (complex) and the same space laid out cleanly (obvious).
+// The pointer is a lens that shows the clean layer through the tangle.
+const lensLayers = () => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const W = 1440, H = 900;
+  let mess = "";
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * W, y = rnd() * H, w = 40 + rnd() * 220, h = 8 + rnd() * 90, r = (rnd() - 0.5) * 14;
+    mess += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="${(rnd() * 10).toFixed(0)}" transform="rotate(${r.toFixed(1)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+  }
+  for (let i = 0; i < 26; i++) mess += `<path d="M${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)} C ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}, ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}, ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}"/>`;
+  for (let i = 0; i < 40; i++) mess += `<circle cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * H).toFixed(0)}" r="${(2 + rnd() * 6).toFixed(0)}"/>`;
+  // clean: a 12-column dashboard: sidebar, top bar, stat cards, a table with even rows
+  let clean = `<rect x="40" y="40" width="200" height="820" rx="16"/>`;
+  for (let i = 0; i < 7; i++) clean += `<rect x="64" y="${96 + i * 44}" width="${120 + (i % 3) * 20}" height="10" rx="5"/>`;
+  clean += `<rect x="272" y="40" width="1128" height="56" rx="14"/>`;
+  for (let i = 0; i < 4; i++) clean += `<rect x="${272 + i * 288}" y="128" width="264" height="120" rx="16"/><rect x="${296 + i * 288}" y="152" width="80" height="10" rx="5"/><rect x="${296 + i * 288}" y="184" width="140" height="28" rx="8"/>`;
+  clean += `<rect x="272" y="280" width="1128" height="580" rx="16"/>`;
+  for (let i = 0; i < 11; i++) {
+    const y = 320 + i * 48;
+    clean += `<rect x="304" y="${y}" width="14" height="14" rx="4"/><rect x="340" y="${y + 2}" width="220" height="10" rx="5"/><rect x="620" y="${y + 2}" width="160" height="10" rx="5"/><rect x="840" y="${y + 2}" width="120" height="10" rx="5"/><rect x="1240" y="${y - 2}" width="120" height="18" rx="9"/>`;
+  }
+  const svg = (cls, body) => `<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+  return svg("lens-mess", mess) + svg("lens-clean", clean);
+};
+
 const home = () => `${head({ title: homeTitle, desc: homeDesc, imageAlt: `${profile.brand}, Senior Product Designer`, imageSize: [1200, 630], ld: homeLd })}
 ${header("")}
 <main id="main">
-<section class="hero">
+<section class="hero night">
+  <div class="lens" aria-hidden="true">${lensLayers()}<span class="lens-ring"><b>obvious</b></span></div>
   <div class="wrap">
     <p class="avail rise"><i aria-hidden="true"></i><span>${profile.availability.split(" · ").map((t, i) => (i ? `<span class="avail-it">${i > 1 ? '<span class="avail-sep"> · </span>' : '<span class="avail-sep"> · </span>'}${esc(t)}</span>` : `<b>${esc(t)}</b>`)).join("")}</span></p>
     <div class="hero-stage">

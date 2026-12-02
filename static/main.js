@@ -88,7 +88,9 @@ const onScroll = (fn) => {
 
   const start = () => {
     const vw = innerWidth, cy = innerHeight / 2, ease = "cubic-bezier(.76,0,.24,1)";
-    const paper = getComputedStyle(document.body).backgroundColor;
+    // on the dark hero stage the intro plays on the stage colour instead of paper
+    const darkHero = document.querySelector(".hero.night");
+    const paper = getComputedStyle(darkHero || document.body).backgroundColor;
     const pc = paper.match(/\d+/g).map(Number);
     // with mix-blend-mode:difference over paper, colour |paper - c| renders exactly as c
     const diff = (el) => { const c = getComputedStyle(el).color.match(/\d+/g).map(Number); return `rgb(${c.slice(0, 3).map((v, i) => Math.abs(pc[i] - v)).join(",")})`; };
@@ -99,8 +101,7 @@ const onScroll = (fn) => {
       return (s) => `translate(${vw / 2 - ox}px, ${cy + dir * s * (r.height / 2 + 6) - oy}px) scale(${s})`;
     };
     const tA = fit(first, -1), tB = fit(last, 1);
-    first.style.color = diff(first);
-    last.style.color = diff(last);
+    if (!darkHero) { first.style.color = diff(first); last.style.color = diff(last); }
     const o = { duration: 3400, fill: "both" };
     const name = (t) => [
       { transform: t(0.32), opacity: 1 },
@@ -138,6 +139,7 @@ const onScroll = (fn) => {
       bg.remove();
       hint.remove();
       first.style.color = last.style.color = first.style.transformOrigin = last.style.transformOrigin = "";
+      root.classList.add("intro-done");
       root.classList.remove("intro-run");
     };
     Promise.all(anims.map((a) => a.finished)).then(end, () => {});
@@ -783,4 +785,33 @@ const onScroll = (fn) => {
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     toggle();
   });
+})();
+/* hero lens: the pointer turns the tangled wireframe into a clean layout under it.
+   Touch screens and reduced motion get one slow pass, then the lens rests by the photo. */
+(() => {
+  const hero = document.querySelector(".hero.night"), lens = hero && hero.querySelector(".lens");
+  if (!lens) return;
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const set = () => { lens.style.setProperty("--lx", x.toFixed(1) + "px"); lens.style.setProperty("--ly", y.toFixed(1) + "px"); };
+  const rest = () => { const r = hero.getBoundingClientRect(); return innerWidth > 900 ? [r.width * 0.56, r.height * 0.6] : [r.width * 0.7, r.height * 0.3]; };
+  [x, y] = rest(); [tx, ty] = [x, y]; set();
+  const tick = () => {
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14; set();
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
+  };
+  const go = (nx, ny) => { tx = nx; ty = ny; if (!raf) raf = requestAnimationFrame(tick); };
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); lens.classList.add("is-live"); go(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
+    hero.addEventListener("pointerleave", () => { lens.classList.remove("is-live"); const [a, b] = rest(); go(a, b); });
+  } else if (!reduceMotion) {
+    // one slow sweep from left to the photo
+    const r = hero.getBoundingClientRect(), t0 = performance.now(), dur = 3200;
+    const sweep = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      x = r.width * (0.15 + 0.55 * e); y = r.height * (0.45 - 0.15 * Math.sin(e * Math.PI)); set();
+      if (k < 1) requestAnimationFrame(sweep);
+    };
+    setTimeout(() => requestAnimationFrame(sweep), 900);
+  }
+  addEventListener("resize", () => { if (!lens.classList.contains("is-live")) { [x, y] = rest(); [tx, ty] = [x, y]; set(); } });
 })();
