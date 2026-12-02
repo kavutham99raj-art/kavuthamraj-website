@@ -2437,3 +2437,38 @@ p,li,dd{text-wrap:pretty}
   .archive .tiles{display:grid;grid-template-columns:1fr;gap:var(--s6);margin:0;padding:0;overflow:visible}
   .archive .tile,.archive .tile:nth-child(-n+2){flex:none}
 }
+
+/* Home: the archive banner, in the family of the Visual design banner: a deck of real covers that fans open */
+.ar-banner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:var(--s6);margin-top:var(--s7);padding:clamp(28px,4.5vw,64px) clamp(28px,4.5vw,64px) calc(clamp(28px,4.5vw,64px) + 40px);border-radius:var(--r-lg);background:var(--night);color:var(--cream);overflow:hidden;isolation:isolate}
+.ar-banner::before{content:"";position:absolute;inset:-50% 30% auto -20%;height:120%;z-index:-1;background:radial-gradient(closest-side,rgba(212,144,111,.26),transparent);pointer-events:none}
+.ar-banner::after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(244,236,224,.07) 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent,#000 60%);pointer-events:none}
+.ar-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.ar-copy .label{color:var(--cream-mut)}
+.ar-copy strong{font-size:clamp(24px,3vw,42px);line-height:1.1;text-transform:uppercase;font-weight:400}
+.ar-sub{font-size:15px;color:var(--cream-mut)}
+.ar-cta{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:12px 24px;border-radius:999px;background:var(--cream);color:var(--night);font-weight:600;font-size:15px;transition:translate .35s var(--ease)}
+.ar-cta i{font-style:normal;transition:translate .3s var(--ease)}
+.ar-banner:hover .ar-cta{translate:0 -2px}
+.ar-banner:hover .ar-cta i{translate:4px 0}
+.ar-banner:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* the deck: five covers stacked; hover spreads them into an arc and lifts each label */
+.ar-deck{position:relative;display:block;height:clamp(220px,26vw,340px)}
+.ar-card{--c:calc(var(--i) - 2);position:absolute;left:50%;top:50%;width:min(62%,320px);aspect-ratio:4/3;margin:0;border-radius:14px;overflow:hidden;background:#2a2320;border:1px solid rgba(244,236,224,.14);box-shadow:0 30px 50px -24px rgba(0,0,0,.8);translate:calc(-50% + var(--c) * 14px) calc(-50% + var(--c) * -10px);rotate:calc(var(--c) * 3deg);z-index:var(--i);transition:translate .7s var(--ease),rotate .7s var(--ease),scale .7s var(--ease)}
+.ar-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;filter:saturate(.85) brightness(.92);transition:filter .5s}
+.ar-card b{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:999px;background:rgba(23,18,15,.72);backdrop-filter:blur(8px);color:var(--cream);font-size:12px;font-weight:600;white-space:nowrap;opacity:0;translate:0 6px;transition:opacity .4s,translate .4s var(--ease)}
+.ar-banner:hover .ar-card{translate:calc(-50% + var(--c) * 26%) calc(-50% + var(--c) * var(--c) * 7px);rotate:calc(var(--c) * 6deg);scale:.74}
+.ar-banner:hover .ar-card img{filter:none}
+.ar-banner:hover .ar-card b{opacity:1;translate:0 0;transition-delay:.2s}
+/* the ticker: every archived project name, scrolling along the bottom edge */
+.ar-ticker{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;overflow:hidden;border-top:1px solid rgba(244,236,224,.1);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ar-ticker>span{display:flex;flex:none;animation:ar-tick 40s linear infinite}
+.ar-ticker i{font-style:normal;font-size:13px;font-weight:500;letter-spacing:.02em;color:var(--cream-mut);white-space:nowrap;padding:0 18px}
+.ar-ticker i::after{content:"✦";margin-left:36px;color:rgba(212,144,111,.7);font-size:10px}
+.ar-banner:hover .ar-ticker>span{animation-play-state:paused}
+@keyframes ar-tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ar-ticker>span{animation:none}.ar-card{transition:none}}
+@media (max-width:700px){
+  .ar-banner{grid-template-columns:1fr;gap:var(--s5)}
+  .ar-deck{height:220px}
+  .ar-card{width:58%}
+}

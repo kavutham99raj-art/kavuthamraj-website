@@ -389,6 +389,10 @@ const featuredKeys = new Set(HOME_KEYS);
 const others = projects.filter((p) => !featuredKeys.has(p.key));
 const clientWork = () => others.filter((p) => !isConcept(framerCases[p.case] || {}));
 const concepts = () => others.filter((p) => isConcept(framerCases[p.case] || {}));
+const archiveAll = () => [...clientWork(), ...concepts()];
+// the covers fanned on the home page's archive banner, back to front
+const ARCHIVE_DECK = ["redbus", "rang", "educonnect", "erp", "payroll"];
+const SHORT = { payroll: "Payroll", erp: "Sporfy Tracker", educonnect: "Educonnect", rang: "Rang Clothing", redbus: "RedBus pass", "m-music": "M-Music" };
 
 // Structured data: one Person (with a stable @id), the portfolio as a WebSite, and the home page as a ProfilePage.
 const PERSON_ID = abs("/#person"), SITE_ID = abs("/#website");
@@ -515,9 +519,19 @@ ${header("")}
 
 <section id="more" class="sec sec-tight">
   <div class="wrap">
-    <a class="archive-link reveal" href="archive.html">
-      <span>${frame("03", "Archive")}<strong class="krona">More work, <em>${clientWork().length + concepts().length} projects.</em></strong><small>Other client work from two days to three months, plus concepts.</small></span>
-      <i aria-hidden="true">→</i>
+    <div class="sec-head row">
+      <div>${frame("03", "Archive")}<h2 class="krona h2 reveal">More work, <em>${archiveAll().length} projects.</em></h2></div>
+      <p class="sec-lede reveal">Shorter client work, from two days to three months, plus concepts kept for range.</p>
+    </div>
+    <a class="ar-banner reveal" href="archive.html">
+      <span class="ar-copy">
+        <span class="label">${clientWork().length} client projects · ${concepts().length} concepts</span>
+        <strong class="krona">Payroll, ERP,<br>e-commerce and more</strong>
+        <span class="ar-sub">Sporfy · Rang Clothing · Myhhub · CustomerLabs · self-initiated</span>
+        <span class="ar-cta">Open the archive <i aria-hidden="true">→</i></span>
+      </span>
+      <span class="ar-deck" aria-hidden="true">${ARCHIVE_DECK.map((k) => archiveAll().find((p) => p.key === k)).filter(Boolean).map((p, i) => `<span class="ar-card" style="--i:${i}"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:700px) 50vw, 320px")} alt="" width="1200" height="900" loading="lazy" decoding="async"><b>${esc(SHORT[p.key] || p.title.split(":")[0])}</b></span>`).join("")}</span>
+      <span class="ar-ticker" aria-hidden="true"><span>${[0, 1].map(() => archiveAll().map((p) => `<i>${esc(SHORT[p.key] || p.title.split(":")[0])}</i>`).join("")).join("")}</span></span>
     </a>
   </div>
 </section>
