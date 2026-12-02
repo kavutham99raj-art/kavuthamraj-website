@@ -2421,3 +2421,19 @@ p,li,dd{text-wrap:pretty}
 .ab-ed .edb-shot{-webkit-mask:linear-gradient(180deg,transparent 19%,#000 24%,#000 77%,transparent 81%),linear-gradient(90deg,transparent 1%,#000 7%,#000 93%,transparent 99%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,transparent 19%,#000 24%,#000 77%,transparent 81%) intersect,linear-gradient(90deg,transparent 1%,#000 7%,#000 93%,transparent 99%)}
 .ab-ed{background:radial-gradient(55% 70% at 50% 52%,rgba(63,191,134,.45),transparent 72%),linear-gradient(180deg,#123827,#0B2219)}
 .edb-c.c1{top:3%}.edb-c.c3{bottom:3%}
+
+/* Home: the archive teaser that replaced the More work grid */
+.archive-link{display:flex;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s7) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.archive-link>span{display:flex;flex-direction:column;gap:var(--s3)}
+.archive-link strong{font-weight:400;font-size:clamp(28px,3.4vw,48px);line-height:1.08;letter-spacing:-.03em}
+.archive-link strong em{font-style:normal;color:var(--mut)}
+.archive-link small{font-size:17px;color:var(--mut)}
+.archive-link i{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--canvas);font-style:normal;font-size:24px;transition:translate .3s var(--ease)}
+.archive-link:hover i{translate:6px 0}
+.archive .sec-head{margin-top:0}
+@media(max-width:560px){
+  .archive-link{padding:var(--s6) 0}
+  .archive-link i{width:48px;height:48px;font-size:20px}
+  .archive .tiles{display:grid;grid-template-columns:1fr;gap:var(--s6);margin:0;padding:0;overflow:visible}
+  .archive .tile,.archive .tile:nth-child(-n+2){flex:none}
+}

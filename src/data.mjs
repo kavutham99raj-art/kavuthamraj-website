@@ -420,3 +420,38 @@ export const designWork = [
     ],
   },
 ];
+
+// 30-second summary at the top of each flagship case: problem, role, two key decisions, outcome.
+// Every line restates facts already in the case study; no new numbers.
+export const briefs = {
+  cyberdine: {
+    acc: "#179428",
+    problem: "Diners waved for waiters and ordered from dated paper menus. Captains lost calls, orders and UPI tips on a slow legacy POS.",
+    role: "Design lead (UI/UX), end to end, Oct 2024 to Aug 2025: the diner QR app, captain app, POS and web dashboard.",
+    decisions: [
+      "Send KOTs to the kitchen printer over Bluetooth, so orders still go through when the Wi-Fi drops.",
+      "Show quantity, not a running total, on My Orders. In testing, the total made diners order less.",
+    ],
+    outcome: "Live in restaurants in Chennai and Coimbatore. After launch, sales went up and diners kept ordering through the meal.",
+  },
+  titan: {
+    acc: "#4C86FF",
+    problem: "One slow table showed a full-page loader and froze the whole back office for operations teams in three countries.",
+    role: "Senior UI/UX designer, one of two designers, with a PM and developers in the US, the Philippines and India.",
+    decisions: [
+      "Fix loading across the product, not one table: skeletons built once as reusable MUI v6 components.",
+      "Only the loading table changes. The toolbar, filters and pagination stay usable, and nothing jumps when rows arrive.",
+    ],
+    outcome: "Shipped in 2 weeks. The PM estimated it felt about 40% faster, and “the app is stuck” complaints stopped.",
+  },
+  steadfast: {
+    acc: "#605BFF",
+    problem: "Software service teams used five separate tools to win and deliver one client, retyped the same details at every step, and nobody noticed when the AI got stuck.",
+    role: "Lead product designer and the only designer, from founder sessions to developer handoff.",
+    decisions: [
+      "Five apps on one shell, each colour-coded, so people always know which step they are in.",
+      "“Needs a human” is a state: highlighted, counted and sorted to the top, so AI work is never final without a person.",
+    ],
+    outcome: "Shipped: five apps and one design system, built and used from my designs.",
+  },
+};

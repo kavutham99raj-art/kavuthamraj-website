@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   site, profile, projects, experience, skills, education, companies,
-  heroCopy, proof, strengths, featured, built, testimonials, recommendationsUrl, designWork,
+  heroCopy, proof, strengths, featured, built, testimonials, recommendationsUrl, designWork, briefs,
 } from "./data.mjs";
 
 // Steadfast is written by hand in its own file rather than in the generated Framer export.
@@ -150,7 +150,7 @@ const footer = (r) => `<footer class="foot">
       <p class="foot-name">${esc(profile.name)}</p>
       <p class="foot-role">${esc(profile.role)}</p>
       <p class="foot-status"><i aria-hidden="true"></i>${esc(profile.availability)}</p>
-      <p class="foot-clock"><span>Local time in Tiruppur, India</span><time class="foot-time">IST</time></p>
+      <p class="foot-clock"><span>Local time in Tiruppur, India</span> <time class="foot-time">IST</time></p>
     </div>
     <nav class="foot-col" aria-label="Footer">
       <p class="label">Explore</p>
@@ -382,8 +382,10 @@ const FLAGS = {
 
 const outcomes = (list) => `<dl class="outcomes">${list.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl>`;
 
-// Home: flagship work first, then other client work, then concepts as a plain list.
-const featuredKeys = new Set(featured.map((f) => f.key));
+// Home: three flagship cases. Other client work and concepts move to the archive page.
+const HOME_KEYS = ["cyberdine", "titan", "steadfast"];
+const homeFeatured = featured.filter((f) => HOME_KEYS.includes(f.key));
+const featuredKeys = new Set(HOME_KEYS);
 const others = projects.filter((p) => !featuredKeys.has(p.key));
 const clientWork = () => others.filter((p) => !isConcept(framerCases[p.case] || {}));
 const concepts = () => others.filter((p) => isConcept(framerCases[p.case] || {}));
@@ -444,11 +446,11 @@ ${header("")}
   <div class="wrap">
     <div class="sec-head">
       ${frame("01", "Selected work")}
-      <h2 class="krona h2 lg reveal">25+ shipped.<br> <em>Six, up close.</em></h2>
-      <p class="sec-lede reveal">Six picks from 25+ products: an AI delivery platform, payroll and a sports ERP, enterprise SaaS, restaurant ordering and an education app. Each case shows the problem, the decisions I made, and what changed.</p>
+      <h2 class="krona h2 lg reveal">25+ shipped.<br> <em>Three, up close.</em></h2>
+      <p class="sec-lede reveal">Three picks from 25+ products: restaurant ordering, an enterprise back office and an AI delivery platform. Each opens with a 30-second summary, then the problem, the decisions I made, and what changed.</p>
     </div>
     <div class="cards">
-      ${featured.map((f, i) => `<article class="card reveal" style="--acc:${esc(f.accent || "#a3502c")}" aria-labelledby="c-${f.key}">
+      ${homeFeatured.map((f, i) => `<article class="card reveal" style="--acc:${esc(f.accent || "#a3502c")}" aria-labelledby="c-${f.key}">
         <div class="card-visual${f.visual.phones ? " is-phones" : ""}">${visual(f.visual)}</div>
         <div class="card-copy">
           <div>
@@ -513,30 +515,10 @@ ${header("")}
 
 <section id="more" class="sec sec-tight">
   <div class="wrap">
-    <div class="sec-head row">
-      <div>${frame("03", "More work")}<h2 class="krona h2 reveal">Shorter <em>engagements.</em></h2></div>
-      <p class="sec-lede reveal">Client work from two days to three months: payroll, data products, e-commerce and healthcare.</p>
-    </div>
-    <div class="tiles">
-      ${clientWork().map((p, i) => {
-        const c = framerCases[p.case] || {};
-        return `<a class="tile reveal" href="work/${esc(p.case)}.html" style="--d:${(i % 3) * 80}ms">
-        <span class="tile-img"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:560px) 82vw, (max-width:900px) 45vw, 400px")} alt="" width="1200" height="900" loading="lazy" decoding="async"></span>
-        <span class="tile-meta label">${esc([c.client, durText(c.duration)].filter(Boolean).join(" · "))}</span>
-        <strong>${esc(p.title)}</strong></a>`;
-      }).join("")}
-    </div>
-    <div class="concepts reveal">
-      <p class="label">Concepts and explorations <span>Self-initiated or time-boxed, kept for range</span></p>
-      <ul class="concept-grid">${concepts().map((p) => {
-        const c = framerCases[p.case] || {};
-        return `<li><a class="concept" href="work/${esc(p.case)}.html">
-          <span class="concept-img"><img ${pic("", `work/${thumb(p.cover).replace("covers/", "covers/600/")}`, "300px")} alt="" width="600" height="600" loading="lazy" decoding="async"><span class="concept-time">${esc(durText(c.duration))}</span></span>
-          <span class="concept-body"><strong>${esc(p.title)}</strong><span>${esc(p.tags.slice(0, 2).join(" · "))}</span></span>
-          <i aria-hidden="true">↗</i>
-        </a></li>`;
-      }).join("")}</ul>
-    </div>
+    <a class="archive-link reveal" href="archive.html">
+      <span>${frame("03", "Archive")}<strong class="krona">More work, <em>${clientWork().length + concepts().length} projects.</em></strong><small>Other client work from two days to three months, plus concepts.</small></span>
+      <i aria-hidden="true">→</i>
+    </a>
   </div>
 </section>
 
@@ -1023,7 +1005,7 @@ const fcPage = (key) => {
     : sf[b.t] ? sf[b.t](b, r)
     : `<p class="cs-p reveal">${esc(b.x)}</p>`;
   // With the outcome numbers shown, the TL;DR keeps only Problem and What I did.
-  const tldr = c.tldr && (feat ? c.tldr.filter(([k]) => k !== "Outcome") : c.tldr);
+  const tldr = !briefs[key] && c.tldr && (feat ? c.tldr.filter(([k]) => k !== "Outcome") : c.tldr);
   const meta = (c.meta || [["Role", "UI/UX designer"], ["Client", c.client], ["Duration", durText(c.duration)], ["Type", /interview/i.test(c.client || "") ? "Time-boxed exercise" : concept ? "Concept, time-boxed" : "Client project"]]).filter(([, v]) => v);
   const path = `/work/${key}.html`, image = coverSrc ? coverSrc : `work/${thumb(proj.cover || key + ".png")}`;
   const pageTitle = `${title.replace(/^Case Study:\s*/i, "")} – ${concept ? "UI/UX Concept" : "UX Case Study"} | ${profile.brand}`;
@@ -1053,6 +1035,7 @@ ${header(r)}
       : coverSrc
       ? `<img ${pic(r, coverSrc, WIDE)} alt="${esc(feat.visual.alt)}" width="1600" height="1000" decoding="async" fetchpriority="high">`
       : `<img ${pic(r, `work/${thumb(proj.cover || key + ".png")}`, WIDE)} alt="" width="1200" height="1200" decoding="async" fetchpriority="high">`}</figure>`}
+    ${briefCard(briefs[key])}
     <dl class="case-meta reveal">${meta.map(([k, v]) => `<div><dt class="label">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${(feat && !c.hero) || tldr ? `<section class="glance reveal" aria-label="At a glance">
       ${feat && !c.hero ? outcomes(feat.outcomes) : ""}
@@ -1074,6 +1057,52 @@ ${header(r)}
 </main>
 ${footer(r)}`;
 };
+
+const archive = () => `${head({ title: `Archive: more work and concepts | ${profile.brand}`, desc: "More product design work by Kavuthamraj: client projects from two days to three months, plus self-initiated concepts.", path: "/archive.html" })}
+${header("")}
+<main id="main">
+<div class="wrap case-head canvas-pad"><p class="frame"><span>Archive</span> More work</p><h1 class="case-h1">Everything <em>else.</em></h1><p class="case-sum">The three flagship case studies are on the <a href="index.html#work">home page</a>. Here is the rest: shorter client projects, and concepts kept for range.</p></div>
+<section class="sec sec-tight archive">
+  <div class="wrap">
+    <div class="sec-head row">
+      <div>${frame("01", "Client work")}<h2 class="krona h2 reveal">Shorter <em>engagements.</em></h2></div>
+      <p class="sec-lede reveal">Client work from two days to three months: payroll, a sports ERP, data products, e-commerce and healthcare.</p>
+    </div>
+    <div class="tiles">
+      ${clientWork().map((p, i) => {
+        const c = framerCases[p.case] || {};
+        return `<a class="tile reveal" href="work/${esc(p.case)}.html" style="--d:${(i % 3) * 80}ms">
+        <span class="tile-img"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:560px) 82vw, (max-width:900px) 45vw, 400px")} alt="" width="1200" height="900" loading="lazy" decoding="async"></span>
+        <span class="tile-meta label">${esc([c.client, durText(c.duration)].filter(Boolean).join(" · "))}</span>
+        <strong>${esc(p.title)}</strong></a>`;
+      }).join("")}
+    </div>
+    <div class="concepts reveal">
+      <p class="label">Concepts and explorations <span>Self-initiated or time-boxed, kept for range</span></p>
+      <ul class="concept-grid">${concepts().map((p) => {
+        const c = framerCases[p.case] || {};
+        return `<li><a class="concept" href="work/${esc(p.case)}.html">
+          <span class="concept-img"><img ${pic("", `work/${thumb(p.cover).replace("covers/", "covers/600/")}`, "300px")} alt="" width="600" height="600" loading="lazy" decoding="async"><span class="concept-time">${esc(durText(c.duration))}</span></span>
+          <span class="concept-body"><strong>${esc(p.title)}</strong><span>${esc(p.tags.slice(0, 2).join(" · "))}</span></span>
+          <i aria-hidden="true">↗</i>
+        </a></li>`;
+      }).join("")}</ul>
+    </div>
+  </div>
+</section>
+</main>
+${footer("")}`;
+
+// The 30-second summary card: shared by the generated case pages and the hand-built Cyberdine page.
+const briefCard = (b) => b ? `<div class="brief" role="region" aria-labelledby="brief-t" style="--brief-acc:${esc(b.acc)}">
+  <h2 class="brief-k" id="brief-t">The 30-second summary</h2>
+  <dl class="brief-g">
+    <div><dt>Problem</dt><dd>${esc(b.problem)}</dd></div>
+    <div><dt>My role</dt><dd>${esc(b.role)}</dd></div>
+    <div class="brief-dec"><dt>2 key decisions</dt><dd><ol>${b.decisions.map((d) => `<li>${esc(d)}</li>`).join("")}</ol></dd></div>
+    <div><dt>Outcome</dt><dd>${esc(b.outcome)}</dd></div>
+  </dl>
+</div>` : "";
 
 const notFound = () => `${head({ title: `Page not found | ${profile.brand}`, desc: "This page does not exist.", path: "/404.html", noindex: true })}
 ${header("")}
@@ -1105,19 +1134,22 @@ const sentenceCase = (html) => html.replace(/<(h[123]) class="([^"]*\b(?:h2|case
 writeFileSync(OUT + "index.html", sentenceCase(home()));
 for (const k of Object.keys(framerCases)) writeFileSync(OUT + `work/${k}.html`, sentenceCase(fcPage(k)));
 // Cyberdine's case study is its own hand-built page (src/cyberdine-case.html); its images are in static/work/cyberdine-case
-cpSync(ROOT + "src/cyberdine-case.html", OUT + "work/cyberdine.html");
+writeFileSync(OUT + "work/cyberdine.html", readFileSync(ROOT + "src/cyberdine-case.html", "utf8")
+  .replace("<!--BRIEF-->", briefCard(briefs.cyberdine))
+  .replace("</style>", readFileSync(STATIC + "brief.css", "utf8") + "</style>"));
 writeFileSync(OUT + "404.html", notFound());
+writeFileSync(OUT + "archive.html", sentenceCase(archive()));
 const ICONS = ["favicon.ico", "favicon-32.png", "favicon-96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og-image.jpg"];
 for (const f of ["main.js", "profile.webp", "profile-portrait.jpg", ...ICONS]) cpSync(STATIC + f, OUT + f);
 // the deployed stylesheet drops comments and spare whitespace (strings and url()s in it hold no such runs)
-writeFileSync(OUT + "styles.css", readFileSync(STATIC + "styles.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").replace(/;}/g, "}").trim());
+writeFileSync(OUT + "styles.css", (readFileSync(STATIC + "styles.css", "utf8") + readFileSync(STATIC + "brief.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").replace(/;}/g, "}").trim());
 // resume.pdf stays published too, so links shared before the rename keep working.
 if (hasResume) for (const f of [resumeFile, "resume.pdf"]) cpSync(STATIC + "resume.pdf", OUT + f);
 cpSync(STATIC + "logos", OUT + "logos", { recursive: true });
 cpSync(STATIC + "work", OUT + "work", { recursive: true, filter: (src) => !/[\\/]work[\\/][^\\/]+\.(png|webp)$/.test(src) });
 // Crawl files, all on the canonical origin. The 404 page is noindex and left out of the sitemap.
 writeFileSync(OUT + "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${abs("/sitemap.xml")}\n`);
-const urls = ["/", ...ORDER.filter((k) => framerCases[k]).map((k) => `/work/${k}.html`)];
+const urls = ["/", "/archive.html", ...ORDER.filter((k) => framerCases[k]).map((k) => `/work/${k}.html`)];
 writeFileSync(OUT + "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${abs(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(OUT + "site.webmanifest", JSON.stringify({
   name: `${profile.brand}, Product Design Portfolio`, short_name: profile.short, start_url: "/", display: "browser",
@@ -1134,10 +1166,10 @@ writeFileSync(OUT + "llms.txt", `# ${profile.brand} (${profile.name})
 Based in Tiruppur, India. ${profile.availability}. Contact: ${profile.email}. Résumé: ${abs(`/${resumeFile}`)}
 
 ## Featured case studies
-${featured.map((f) => caseLine(f.key)).join("\n")}
+${homeFeatured.map((f) => caseLine(f.key)).join("\n")}
 
 ## More work and concepts
-${ORDER.filter((k) => framerCases[k] && !featured.some((f) => f.key === k)).map(caseLine).join("\n")}
+${ORDER.filter((k) => framerCases[k] && !HOME_KEYS.includes(k)).map(caseLine).join("\n")}
 
 ## Profiles
 ${profile.links.map((l) => `- [${l.label}](${l.href})`).join("\n")}
