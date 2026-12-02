@@ -2665,3 +2665,30 @@ html:not(.js) .ab-h [data-w="builder"]{background:var(--ink);color:var(--cream)}
   .untangle{width:190px;left:-14px;bottom:-56px;scale:.8;transform-origin:0 100%}
   .sel-size{display:none}
 }
+
+/* ---------- Hero v3: one reading path ----------
+   1 name (the focal point, by size) → 2 one-line promise (one accent, Von Restorff) → 3 two actions (Hick)
+   → 4 the photo as the only image → 5 proof, grouped and quiet (proximity). Everything else is whitespace. */
+.hero-kicker{margin:0 0 var(--s4);color:var(--mut)}
+.hero-lead{font:500 clamp(28px,2.9vw,44px)/1.14 var(--sans);letter-spacing:-.035em;text-transform:none;max-width:14em;color:var(--ink)}
+.hero-lead em{font-style:normal;color:var(--rust)}
+.hero-cta{margin-top:var(--s6)}
+.hero-cred{border-top:1px solid var(--line)}
+.hero-cred img{filter:grayscale(1);opacity:.8;transition:filter .3s,opacity .3s}
+.hero-cred li:hover img{filter:none;opacity:1}
+.hero-cred li{color:var(--mut)}
+/* the mascot peeks in once and then just watches the pointer: no endless loops, so no pause button needed */
+.m-body{animation:m-rise .9s cubic-bezier(.34,1.56,.64,1) 1.7s both}
+.m-eyes ellipse{animation:none}
+.intro-run .hero-cred{opacity:0}
+@media (min-width:901px){
+  .hero{padding:var(--s6) 0 var(--s7)}
+  .hero-stage{row-gap:0}
+  .hero-copy{grid-column:1/7;grid-row:2;align-self:center;margin-top:var(--s7)}
+  .hero-photo{grid-column:9/-1;grid-row:2;margin-top:var(--s7);aspect-ratio:4/4.6;height:auto;min-height:0;max-height:52vh;align-self:start}
+  .hero-cred{grid-column:1/-1;grid-row:3;margin-top:var(--s7);padding-top:var(--s5)}
+}
+@media (max-width:900px){
+  .hero-cred{order:4;width:100%}
+  .hero-photo{margin-bottom:0}
+}

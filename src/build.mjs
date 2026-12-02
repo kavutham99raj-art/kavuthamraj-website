@@ -423,22 +423,15 @@ ${header("")}
       <h1 class="hero-name"><span class="disp hero-first"><span class="line"><span class="ln" style="--d:60ms">${esc(profile.headline[0])}</span></span></span><span class="disp hero-last">${esc(profile.headline[1])}</span></h1>
       <figure class="hero-photo rise" style="--d:160ms">
         <span class="hp-img"><img src="profile.webp" alt="Portrait of ${esc(profile.name)}" width="944" height="1132" decoding="async" fetchpriority="high"></span>
-        <span class="sel" aria-hidden="true"><b></b><b></b><b></b><b></b><em class="sel-size">420 × 520</em></span>
+        <span class="sel" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
         <span class="mascot" aria-hidden="true"><svg class="m-body" viewBox="0 0 92 96"><path d="M12 2h64a10 10 0 0 1 10 10v56L64 92H12A10 10 0 0 1 2 82V12A10 10 0 0 1 12 2z" fill="#E9B872"/><path d="M86 68 64 92V77a9 9 0 0 1 9-9z" fill="#C9964F"/><g class="m-eyes"><ellipse cx="31" cy="38" rx="6" ry="8" fill="#1B120B"/><ellipse cx="57" cy="38" rx="6" ry="8" fill="#1B120B"/><circle cx="33" cy="35" r="2.2" fill="#fff"/><circle cx="59" cy="35" r="2.2" fill="#fff"/></g><ellipse cx="20" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><ellipse cx="68" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><path d="M38 52q6 6 12 0" fill="none" stroke="#1B120B" stroke-width="3" stroke-linecap="round"/></svg><svg class="m-hands" viewBox="0 0 92 18"><rect x="13" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M19 6v6M25 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/><rect x="57" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M63 6v6M69 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-        <span class="mp mp1" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l5 12.5 2-5.4 5.5-2z" fill="currentColor" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><b>PM</b></span><span class="mp mp2" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M1.5 1.5l5 12.5 2-5.4 5.5-2z" fill="currentColor" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><b>Dev</b></span>
-        <span class="untangle" data-s="mess" aria-hidden="true">
-          <span class="ut-hd"><b>Orders</b><span class="ut-chip"><span class="ut-c1">Complex</span><span class="ut-c2">Obvious</span></span></span>
-          ${[0, 1, 2, 3].map((i) => `<span class="ut-row" style="--i:${i};--mx:${[14, -10, 22, -6][i]}px;--mr:${[-3, 2.5, -1.5, 3][i]}deg;--w1:${[70, 40, 85, 55][i]}%;--w2:${[30, 65, 20, 45][i]}%"><i class="ut-dot"></i><i class="ut-b1"></i><i class="ut-b2"></i><i class="ut-pill"></i></span>`).join("")}
-          <span class="ut-spin"></span>
-        </span>
-        <button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
       </figure>
       <div class="hero-copy rise" style="--d:220ms">
+        <p class="hero-kicker label">Senior UI/UX &amp; Product Designer · 5+ years</p>
         <p class="hero-lead">${rich(heroCopy.lead).replace("complex", `<span class="jumble"><span class="sr-only">complex</span><span aria-hidden="true">${[..."complex"].map((ch, i) => `<i style="--r:${[-14, 9, -6, 12, -10, 7, -12][i]}deg;--y:${[-.18, .12, -.08, .16, -.14, .1, -.06][i]}em">${ch}</i>`).join("")}</span></span>`)}</p>
-        <p class="hero-sub">${esc(heroCopy.subhead)}</p>
         <div class="hero-cta"><a class="btn solid lg" href="#work">See the work</a><a class="chev-link" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
-        <div class="hero-cred"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul></div>
       </div>
+      <div class="hero-cred rise" style="--d:300ms"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul></div>
     </div>
   </div>
 </section>
