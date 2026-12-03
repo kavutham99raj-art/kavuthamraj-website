@@ -1,5 +1,5 @@
 // Reduced motion (Windows "Animation effects" off, macOS "Reduce motion") keeps the site still by default;
-// the hero's "Play motion" button lets those visitors opt in, and the choice is remembered.
+// a visitor who opted in earlier (stored as motionOptIn) still gets motion.
 const prefersReduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let motionOptIn = false;
 try { motionOptIn = localStorage.getItem("motionOptIn") === "1"; } catch (e) { /* storage blocked */ }
@@ -48,141 +48,6 @@ const onScroll = (fn) => {
       if (nav.classList.contains("open") && !nav.contains(e.relatedTarget) && e.relatedTarget !== menu) set(false);
     });
   }
-})();
-
-/* intro: the hero name opens small on dark, cuts to paper and grows, the photo slides in as a strip
-   (letters invert over it), then the name and photo settle into the hero. It plays on every visit that starts
-   at the top, reloads included. With reduced motion on (for example Windows "Animation effects" off) it becomes a
-   plain fade; it is skipped for a link into the page, back/forward, coming back from another page of this site,
-   or a reload of a page that was scrolled. */
-(() => {
-  const nav = (performance.getEntriesByType("navigation")[0] || {}).type;
-  let fromSite = false;
-  try { fromSite = new URL(document.referrer).origin === location.origin; } catch (e) { /* no referrer */ }
-  let leftAt = 0;
-  try { leftAt = Number(sessionStorage.getItem("homeY")) || 0; } catch (e) { /* storage blocked */ }
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("homeY", String(Math.round(scrollY))); } catch (e) { /* storage blocked */ } });
-  if (scrollY > 40 || location.hash || nav === "back_forward") return;
-  if (nav === "reload" ? leftAt > 40 : fromSite) return;
-  // Reduced motion: no sliding, zooming or colour swap, just a gentle fade of the hero, so the opening still shows.
-  if (reduceMotion) {
-    const fade = [".hero-first", ".hero-last", ".hero-photo", ".hero-copy", ".avail", ".top"];
-    fade.forEach((sel, i) => {
-      const el = document.querySelector(sel);
-      if (el) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 120 * i, easing: "ease-out", fill: "backwards" });
-    });
-    return;
-  }
-  const stage = document.querySelector(".hero-stage");
-  const first = document.querySelector(".hero-first"), last = document.querySelector(".hero-last"), photo = document.querySelector(".hero-photo");
-  if (!stage || !first || !last || !photo) return;
-  const root = document.documentElement;
-  root.classList.add("intro-run");
-  const bg = document.createElement("div");
-  bg.className = "intro-bg";
-  stage.prepend(bg);
-  const hint = document.createElement("p");
-  hint.className = "intro-hint";
-  hint.textContent = "Click or press any key to skip";
-  document.body.append(hint);
-
-  const start = () => {
-    const vw = innerWidth, cy = innerHeight / 2, ease = "cubic-bezier(.76,0,.24,1)";
-    // on the dark hero stage the intro plays on the stage colour instead of paper
-    const darkHero = document.querySelector(".hero.night");
-    const paper = getComputedStyle(darkHero || document.body).backgroundColor;
-    const pc = paper.match(/\d+/g).map(Number);
-    // with mix-blend-mode:difference over paper, colour |paper - c| renders exactly as c
-    const diff = (el) => { const c = getComputedStyle(el).color.match(/\d+/g).map(Number); return `rgb(${c.slice(0, 3).map((v, i) => Math.abs(pc[i] - v)).join(",")})`; };
-    const fit = (el, dir) => {
-      const r = (el.querySelector(".ln") || el).getBoundingClientRect(), box = el.getBoundingClientRect();
-      const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
-      el.style.transformOrigin = `${ox - box.left}px ${oy - box.top}px`;
-      return (s) => `translate(${vw / 2 - ox}px, ${cy + dir * s * (r.height / 2 + 6) - oy}px) scale(${s})`;
-    };
-    const tA = fit(first, -1), tB = fit(last, 1);
-    if (!darkHero) { first.style.color = diff(first); last.style.color = diff(last); }
-    const o = { duration: 3400, fill: "both" };
-    const name = (t) => [
-      { transform: t(0.32), opacity: 1 },
-      { transform: t(0.32), opacity: 1, offset: 0.24, easing: ease },
-      { transform: t(1), opacity: 1, offset: 0.5 },
-      { transform: t(1), opacity: 1, offset: 0.6, easing: ease },
-      { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
-    ];
-    const anims = [
-      bg.animate([
-        { background: "#0c0b0a", opacity: 1 },
-        { background: "#0c0b0a", opacity: 1, offset: 0.24 },
-        { background: paper, opacity: 1, offset: 0.26 },
-        { background: paper, opacity: 1, offset: 0.82 },
-        { background: paper, opacity: 0 },
-      ], o),
-      first.animate(name(tA), o),
-      last.animate(name(tB), o),
-      photo.animate([
-        { clipPath: "inset(0 0 0 100%)", opacity: 1 },
-        { clipPath: "inset(0 0 0 100%)", opacity: 1, offset: 0.44, easing: ease },
-        { clipPath: "inset(0 0 0 72%)", opacity: 1, offset: 0.6, easing: ease },
-        { clipPath: "inset(0 0 0 0%)", opacity: 1 },
-      ], o),
-      ...[...document.querySelectorAll(".top, .hero .avail, .hero .hero-copy, .hero .shipped")].map((el) =>
-        el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], o)
-      ),
-    ];
-    // any click or key skips straight to the end
-    const skip = () => anims.forEach((a) => a.finish());
-    const end = () => {
-      removeEventListener("pointerdown", skip);
-      removeEventListener("keydown", skip);
-      anims.forEach((a) => a.cancel());
-      bg.remove();
-      hint.remove();
-      first.style.color = last.style.color = first.style.transformOrigin = last.style.transformOrigin = "";
-      root.classList.add("intro-done");
-      root.classList.remove("intro-run");
-    };
-    Promise.all(anims.map((a) => a.finished)).then(end, () => {});
-    addEventListener("pointerdown", skip, { once: true });
-    addEventListener("keydown", skip, { once: true });
-  };
-  // wait only for the hero's two (preloaded) fonts, not document.fonts.ready, which also waits for
-  // fonts needed further down the page
-  const fonts = document.fonts ? Promise.race([Promise.all(['1em "Krona One"', "1em Inter"].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 600))]) : Promise.resolve();
-  fonts.then(() => requestAnimationFrame(start));
-})();
-
-/* photo motion: the mascot and collaborator cursors loop forever, so visitors can pause them (WCAG 2.2.2).
-   The choice is remembered, and they also rest while the hero is off screen. */
-(() => {
-  const btn = document.querySelector(".motion-toggle");
-  const hero = document.querySelector(".hero");
-  if (!btn || !hero) return;
-  if (reduceMotion) {
-    btn.setAttribute("aria-pressed", "true");
-    btn.textContent = "Play motion";
-    btn.addEventListener("click", () => {
-      try { localStorage.setItem("motionOptIn", "1"); localStorage.setItem("motion", "on"); } catch (e) { /* storage blocked */ }
-      location.reload();
-    });
-    return;
-  }
-  const root = document.documentElement;
-  let paused = false, offscreen = false;
-  try { paused = localStorage.getItem("motion") === "paused"; } catch (e) { /* storage blocked */ }
-  const apply = () => {
-    root.classList.toggle("still", paused || offscreen);
-    root.classList.toggle("motion-off", paused);
-    btn.setAttribute("aria-pressed", String(paused));
-    btn.textContent = paused ? "Play motion" : "Pause motion";
-  };
-  btn.addEventListener("click", () => {
-    paused = !paused;
-    try { localStorage.setItem("motion", paused ? "paused" : "on"); } catch (e) { /* storage blocked */ }
-    apply();
-  });
-  new IntersectionObserver(([e]) => { offscreen = !e.isIntersecting; apply(); }).observe(hero);
-  apply();
 })();
 
 /* mascot: eyes look toward the pointer */
@@ -240,7 +105,7 @@ const onScroll = (fn) => {
     cur.classList.toggle("zoom", zoom);
     cur.classList.toggle("off", zoom);
     cur.classList.toggle("text", !link && !!t.closest("p, li, dd, dt, blockquote, h1, h2, h3, figcaption"));
-    cur.classList.toggle("dark", !!t.closest(".night, .night-2, .foot, .q-dark, .ld"));
+    cur.classList.toggle("dark", !!t.closest(".night, .night-2, .foot, .q-dark, .ld, .on-dark"));
   }, { passive: true });
   document.addEventListener("pointerleave", () => cur.classList.add("off"));
   addEventListener("pointerdown", () => cur.classList.add("down"));
@@ -250,7 +115,7 @@ const onScroll = (fn) => {
 /* phones: a contact bar in thumb reach once the hero has scrolled away; it steps aside at Contact */
 (() => {
   const bar = document.querySelector(".mbar");
-  const hero = document.querySelector(".hero"), contact = document.getElementById("contact");
+  const hero = document.querySelector(".hx"), contact = document.getElementById("contact");
   if (!bar || !hero || !contact) return;
   let pastHero = false, atContact = false;
   const apply = () => bar.classList.toggle("show", pastHero && !atContact);
@@ -748,70 +613,345 @@ const onScroll = (fn) => {
   addEventListener("resize", () => place(h.dataset.on));
   document.fonts && document.fonts.ready.then(() => place(h.dataset.on));
 })();
-/* hero: "complex" settles into place once the page is up and scatters again under the pointer;
-   the little Orders card flips between cluttered and clean; the photo's selection shows its live size, like Figma */
+/* hero: the header turns dark while the hero is under it, so the first screen reads as one piece. On a mouse or
+   trackpad the layers drift a few pixels with the pointer, the figure toward it and the name away, for depth. */
 (() => {
-  const root = document.documentElement;
-  const jumble = document.querySelector(".jumble");
-  if (jumble) {
-    const settle = () => jumble.classList.add("is-set");
-    if (reduceMotion) settle();
-    else {
-      const wait = () => (root.classList.contains("intro-run") ? setTimeout(wait, 200) : setTimeout(settle, 500));
-      wait();
-      jumble.addEventListener("pointerenter", () => jumble.classList.remove("is-set"));
-      jumble.addEventListener("pointerleave", () => setTimeout(settle, 250));
-    }
-  }
-  const card = document.querySelector(".untangle");
-  if (card) {
-    if (reduceMotion) card.dataset.s = "clean";
-    else setInterval(() => { if (!root.classList.contains("still")) card.dataset.s = card.dataset.s === "mess" ? "clean" : "mess"; }, 2800);
-  }
-  const img = document.querySelector(".hero-photo .hp-img"), size = document.querySelector(".sel-size");
-  if (img && size && "ResizeObserver" in window) {
-    new ResizeObserver(([e]) => { const r = e.contentRect; size.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`; }).observe(img);
-  }
-})();
-/* hero: press G (or the button) to show the 12-column layout grid the hero sits on, like Figma's layout grid */
-(() => {
-  const btn = document.querySelector(".grid-btn");
-  if (!btn) return;
-  const root = document.documentElement;
-  const toggle = () => { const on = root.classList.toggle("show-grid"); btn.setAttribute("aria-pressed", String(on)); btn.firstChild.textContent = on ? "Hide grid " : "Show grid "; };
-  btn.addEventListener("click", toggle);
-  addEventListener("keydown", (e) => {
-    if (e.key.toLowerCase() !== "g" || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
-    toggle();
-  });
-})();
-/* hero lens: the pointer turns the tangled wireframe into a clean layout under it.
-   Touch screens and reduced motion get one slow pass, then the lens rests by the photo. */
-(() => {
-  const hero = document.querySelector(".hero.night"), lens = hero && hero.querySelector(".lens");
-  if (!lens) return;
+  const hero = document.querySelector(".hx"), top = document.querySelector(".top");
+  if (!hero || !top) return;
+  onScroll(() => top.classList.toggle("on-dark", hero.getBoundingClientRect().bottom > top.offsetHeight));
+  if (reduceMotion || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-  const set = () => { lens.style.setProperty("--lx", x.toFixed(1) + "px"); lens.style.setProperty("--ly", y.toFixed(1) + "px"); };
-  const rest = () => { const r = hero.getBoundingClientRect(); return innerWidth > 900 ? [r.width * 0.56, r.height * 0.6] : [r.width * 0.7, r.height * 0.3]; };
-  [x, y] = rest(); [tx, ty] = [x, y]; set();
   const tick = () => {
-    x += (tx - x) * 0.14; y += (ty - y) * 0.14; set();
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
+    x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+    hero.style.setProperty("--px", x.toFixed(3));
+    hero.style.setProperty("--py", y.toFixed(3));
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(tick) : 0;
   };
-  const go = (nx, ny) => { tx = nx; ty = ny; if (!raf) raf = requestAnimationFrame(tick); };
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); lens.classList.add("is-live"); go(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
-    hero.addEventListener("pointerleave", () => { lens.classList.remove("is-live"); const [a, b] = rest(); go(a, b); });
-  } else if (!reduceMotion) {
-    // one slow sweep from left to the photo
-    const r = hero.getBoundingClientRect(), t0 = performance.now(), dur = 3200;
-    const sweep = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      x = r.width * (0.15 + 0.55 * e); y = r.height * (0.45 - 0.15 * Math.sin(e * Math.PI)); set();
-      if (k < 1) requestAnimationFrame(sweep);
-    };
-    setTimeout(() => requestAnimationFrame(sweep), 900);
-  }
-  addEventListener("resize", () => { if (!lens.classList.contains("is-live")) { [x, y] = rest(); [tx, ty] = [x, y]; set(); } });
+  hero.addEventListener("pointermove", (e) => {
+    const r = hero.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, { passive: true });
+  hero.addEventListener("pointerleave", () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+})();
+
+/* hero portrait: the cut-out redrawn as dots on the GPU, used three ways.
+   1. The opening: dots stream in from every edge, settle into the portrait, and the portrait turns into the photo.
+   2. The guide: point at a button or a menu item and the photo dissolves into dots that draw where it leads (three
+      cards for the work, steps for how I work, a timeline, a page, a speech bubble, an envelope), with a caption.
+      Move away and they become the photo again.
+   3. A click on the photo sends a ripple through it; scrolling away lifts the dots off like dust.
+   Reduced motion gets the photo and nothing else; without WebGL the photo shows as it is. */
+(() => {
+  const hero = document.querySelector(".hx"), img = hero && hero.querySelector(".hx-me"), cap = hero && hero.querySelector(".hx-guide");
+  if (!img) return;
+  if (reduceMotion) { hero.classList.add("no-dots"); return; }
+  const cv = document.createElement("canvas");
+  const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+  let raf = 0, ready = false;
+  const fail = () => { ready = false; cancelAnimationFrame(raf); hero.classList.add("no-dots"); cv.remove(); };
+  if (!gl) return fail();
+  cv.className = "hx-dots";
+  cv.setAttribute("aria-hidden", "true");
+  cv.addEventListener("webglcontextlost", fail);
+
+  // a dot's tone runs from the copper accent in the shadows to cream in the light; brighter dots are also bigger
+  const VS = "attribute vec2 p;attribute vec2 a;uniform vec2 res;uniform float dpr;varying float t;void main(){t=a.y;vec2 c=p/res*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);gl_PointSize=a.x*dpr;}";
+  const FS = "precision mediump float;varying float t;uniform float vis;void main(){float d=length(gl_PointCoord-0.5);float e=1.0-smoothstep(0.34,0.5,d);vec3 c=mix(vec3(0.55,0.34,0.23),vec3(0.957,0.925,0.878),pow(t,0.8));float al=(0.3+0.7*t)*e*vis;gl_FragColor=vec4(c*al,al);}";
+  let locP, locA, uRes, uDpr, uVis, bufP, bufA;
+  try {
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
+    gl.useProgram(prog);
+    locP = gl.getAttribLocation(prog, "p"); locA = gl.getAttribLocation(prog, "a");
+    uRes = gl.getUniformLocation(prog, "res"); uDpr = gl.getUniformLocation(prog, "dpr"); uVis = gl.getUniformLocation(prog, "vis");
+    bufP = gl.createBuffer(); bufA = gl.createBuffer();
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+  } catch (e) { return fail(); }
+
+  const TAU = Math.PI * 2, fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let W = 0, H = 0, dpr = 1, N = 0, cx = 0, cy = 0, maxD = 1, pitch = 5, reg = { x: 0, y: 0, w: 1, h: 1 }, cells = null;
+  let POS, VX, VY, HX, HY, TX, TY, CA, HA, GA, SX, SY, D, RK;
+  let last = 0, born = 0, intro = scrollY < innerHeight * 0.5, guide = null, burstTill = 0;
+  let px = -1e5, py = -1e5, ripple = null, scatter = 0, fadeS = 1, vis = 0, visTo = 0, sizeDirty = true, shapes = {};
+
+  // sample the cut-out on a grid: one dot per cell inside the figure, its tone from the brightness there
+  const build = () => {
+    const hr = hero.getBoundingClientRect(), br = img.getBoundingClientRect();
+    W = hr.width; H = hr.height;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    reg = { x: br.left - hr.left, y: br.top - hr.top, w: br.width, h: br.height };
+    pitch = Math.max(3.5, Math.sqrt((reg.w * reg.h) / (innerWidth > 1079 ? 30000 : 14000)));
+    const cols = Math.floor(reg.w / pitch), rows = Math.floor(reg.h / pitch);
+    const off = document.createElement("canvas");
+    off.width = cols; off.height = rows;
+    const o = off.getContext("2d", { willReadFrequently: true });
+    o.drawImage(img, 0, 0, cols, rows);
+    const data = o.getImageData(0, 0, cols, rows).data;
+    cells = { cols, rows, ox: reg.x + (reg.w - cols * pitch) / 2, oy: reg.y + (reg.h - rows * pitch) / 2 };
+    cx = reg.x + reg.w * 0.52; cy = reg.y + reg.h * 0.32;
+    maxD = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+    const keep = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const k = (j * cols + i) * 4, alpha = (data[k + 3] / 255) * smooth(1, 0.8, (j + 0.5) / rows);
+      if (alpha < 0.35) continue;
+      const lum = (0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]) / 255;
+      const l = Math.min(1, Math.max(0.14, Math.pow(Math.max(0, (lum - 0.05) / 0.68), 0.85)) * alpha);
+      keep.push(i, j, l);
+    }
+    N = keep.length / 3;
+    POS = new Float32Array(N * 2); VX = new Float32Array(N); VY = new Float32Array(N); HX = new Float32Array(N); HY = new Float32Array(N);
+    TX = new Float32Array(N); TY = new Float32Array(N); CA = new Float32Array(N * 2); HA = new Float32Array(N * 2); GA = new Float32Array(N * 2);
+    SX = new Float32Array(N); SY = new Float32Array(N); D = new Float32Array(N); RK = new Int32Array(N);
+    for (let n = 0; n < N; n++) {
+      const i = keep[n * 3], j = keep[n * 3 + 1], l = keep[n * 3 + 2], a = Math.random() * TAU, m = 0.4 + Math.random() * 0.6;
+      HX[n] = TX[n] = POS[n * 2] = cells.ox + (i + 0.5) * pitch;
+      HY[n] = TY[n] = POS[n * 2 + 1] = cells.oy + (j + 0.5) * pitch;
+      HA[n * 2] = GA[n * 2] = CA[n * 2] = pitch * (0.3 + 0.68 * l);
+      HA[n * 2 + 1] = GA[n * 2 + 1] = CA[n * 2 + 1] = l;
+      SX[n] = Math.cos(a) * m; SY[n] = Math.sin(a) * m - 0.7;
+    }
+    shapes = {};
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufA);
+    gl.bufferData(gl.ARRAY_BUFFER, CA, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
+    gl.bufferData(gl.ARRAY_BUFFER, POS, gl.DYNAMIC_DRAW);
+    if (guide) aim(guide);
+  };
+
+  // the guide's pictures, drawn in white on a canvas the size of the portrait, then read back on the dot grid
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const DRAW = {
+    work: (g, s) => { // three case cards and an arrow down to them
+      const cw = s * 0.2, ch = s * 0.27, gap = s * 0.05, x0 = -(cw * 1.5 + gap), y0 = -ch * 0.7;
+      for (let k = 0; k < 3; k++) {
+        const x = x0 + k * (cw + gap);
+        rr(g, x, y0, cw, ch, s * 0.025); g.stroke();
+        g.fillRect(x + cw * 0.15, y0 + ch * 0.15, cw * 0.7, ch * 0.34);
+        g.fillRect(x + cw * 0.15, y0 + ch * 0.62, cw * 0.62, s * 0.014);
+        g.fillRect(x + cw * 0.15, y0 + ch * 0.76, cw * 0.4, s * 0.014);
+      }
+      const ay = y0 + ch + s * 0.07, aw = s * 0.06;
+      g.beginPath(); g.moveTo(0, ay); g.lineTo(0, ay + s * 0.11); g.moveTo(-aw, ay + s * 0.05); g.lineTo(0, ay + s * 0.11); g.lineTo(aw, ay + s * 0.05); g.stroke();
+    },
+    approach: (g, s) => { // four habits, one line
+      const gap = s * 0.19, r = s * 0.055;
+      g.beginPath(); g.moveTo(-gap * 1.5, 0); g.lineTo(gap * 1.5, 0); g.stroke();
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(-gap * 1.5 + k * gap, 0, r, 0, TAU); g.fill(); }
+      g.globalCompositeOperation = "destination-out";
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(-gap * 1.5 + k * gap, 0, r * 0.55, 0, TAU); g.fill(); }
+      g.globalCompositeOperation = "source-over";
+    },
+    experience: (g, s) => { // a timeline of four roles
+      const top = -s * 0.27, step = s * 0.18, x = -s * 0.2;
+      g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + step * 3); g.stroke();
+      for (let k = 0; k < 4; k++) {
+        const y = top + k * step;
+        g.beginPath(); g.arc(x, y, s * 0.036, 0, TAU); g.fill();
+        g.fillRect(x + s * 0.08, y - s * 0.022, s * [0.38, 0.3, 0.34, 0.24][k], s * 0.044);
+      }
+    },
+    resume: (g, s) => { // a page with a folded corner
+      const w = s * 0.42, h = s * 0.54, x = -w / 2, y = -h / 2, f = s * 0.1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + w - f, y); g.lineTo(x + w, y + f); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(x + w - f, y); g.lineTo(x + w - f, y + f); g.lineTo(x + w, y + f); g.stroke();
+      for (let k = 0; k < 5; k++) g.fillRect(x + w * 0.16, y + h * (0.32 + k * 0.12), w * (k % 2 ? 0.5 : 0.68), s * 0.016);
+    },
+    talk: (g, s) => { // a speech bubble, typing
+      const w = s * 0.56, h = s * 0.36, x = -w / 2, y = -h / 2 - s * 0.04;
+      rr(g, x, y, w, h, s * 0.08); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.2, y + h - 1); g.lineTo(x + w * 0.16, y + h + s * 0.1); g.lineTo(x + w * 0.36, y + h - 1); g.stroke();
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.arc(k * s * 0.12, y + h / 2, s * 0.032, 0, TAU); g.fill(); }
+    },
+    email: (g, s) => { // an envelope
+      const w = s * 0.6, h = s * 0.4, x = -w / 2, y = -h / 2;
+      rr(g, x, y, w, h, s * 0.03); g.stroke();
+      g.beginPath(); g.moveTo(x + s * 0.02, y + s * 0.03); g.lineTo(0, y + h * 0.58); g.lineTo(x + w - s * 0.02, y + s * 0.03); g.stroke();
+    },
+  };
+  const shape = (key) => {
+    if (shapes[key]) return shapes[key];
+    const { cols, rows, ox, oy } = cells, s = Math.min(reg.w, reg.h * 0.9), ccx = reg.w * 0.5, ccy = reg.h * 0.46;
+    const off = document.createElement("canvas");
+    off.width = Math.ceil(reg.w); off.height = Math.ceil(reg.h);
+    const g = off.getContext("2d", { willReadFrequently: true });
+    g.translate(ccx, ccy);
+    g.fillStyle = g.strokeStyle = "#fff";
+    g.lineWidth = Math.max(3, pitch * 1.5); g.lineCap = g.lineJoin = "round";
+    DRAW[key](g, s);
+    const data = g.getImageData(0, 0, off.width, off.height).data, on = [], dim = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = (ox - reg.x) + (i + 0.5) * pitch, y = (oy - reg.y) + (j + 0.5) * pitch;
+      const a = data[((Math.round(y) * off.width) + Math.round(x)) * 4 + 3] || 0;
+      if (a > 110) on.push(i, j);
+      else if (Math.hypot(x - ccx, (y - ccy) * 1.1) < s * 0.5) dim.push(i, j);
+    }
+    // every dot gets a place: the picture first, then a faint panel around it, the rest hide inside the picture
+    const order = Array.from({ length: N }, (_, n) => n);
+    for (let n = N - 1; n > 0; n--) { const m = (Math.random() * (n + 1)) | 0; [order[n], order[m]] = [order[m], order[n]]; }
+    const x = new Float32Array(N), y = new Float32Array(N), sz = new Float32Array(N), tn = new Float32Array(N), nOn = on.length / 2, nDim = dim.length / 2;
+    order.forEach((n, k) => {
+      let c, big = 0;
+      if (k < nOn) { c = k; big = 1; } else if (k - nOn < nDim) c = -1 - (k - nOn); else { c = (Math.random() * nOn) | 0; big = -1; }
+      const src = c >= 0 ? on : dim, idx = c >= 0 ? c : -1 - c;
+      x[n] = ox + (src[idx * 2] + 0.5) * pitch; y[n] = oy + (src[idx * 2 + 1] + 0.5) * pitch;
+      sz[n] = big > 0 ? pitch * 0.86 : big === 0 ? pitch * 0.3 : 0;
+      tn[n] = big > 0 ? 1 : big === 0 ? 0.12 : 0;
+    });
+    return (shapes[key] = { x, y, sz, tn });
+  };
+  const aim = (key) => {
+    if (key) { const s = shape(key); for (let n = 0; n < N; n++) { TX[n] = s.x[n]; TY[n] = s.y[n]; GA[n * 2] = s.sz[n]; GA[n * 2 + 1] = s.tn[n]; } }
+    else for (let n = 0; n < N; n++) { TX[n] = HX[n]; TY[n] = HY[n]; GA[n * 2] = HA[n * 2]; GA[n * 2 + 1] = HA[n * 2 + 1]; }
+    // a little swirl as they set off, so the change reads as one motion
+    for (let n = 0; n < N; n++) { const dx = POS[n * 2] - cx, dy = POS[n * 2 + 1] - cy, d = Math.hypot(dx, dy) || 1, k = 1.5 + Math.random() * 3; VX[n] += (-dy / d) * k; VY[n] += (dx / d) * k; }
+    sizeDirty = true;
+  };
+
+  // the opening: every dot starts off-stage on a wide ring and is released face first, curving in as it lands
+  const stage = () => {
+    for (let n = 0; n < N; n++) {
+      const a = Math.random() * TAU, dist = (0.75 + Math.random() * 0.5) * maxD, sp = 4 + Math.random() * 6;
+      POS[n * 2] = cx + Math.cos(a) * dist; POS[n * 2 + 1] = cy + Math.sin(a) * dist;
+      VX[n] = -Math.sin(a) * sp; VY[n] = Math.cos(a) * sp;
+      D[n] = (Math.hypot(HX[n] - cx, HY[n] - cy) / maxD) * 1100 + Math.random() * 300;
+    }
+  };
+
+  const draw = () => {
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (vis <= 0.001) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, POS);
+    gl.enableVertexAttribArray(locP);
+    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufA);
+    if (sizeDirty) gl.bufferSubData(gl.ARRAY_BUFFER, 0, CA);
+    gl.enableVertexAttribArray(locA);
+    gl.vertexAttribPointer(locA, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(uRes, W, H);
+    gl.uniform1f(uDpr, dpr);
+    gl.uniform1f(uVis, vis);
+    gl.drawArrays(gl.POINTS, 0, N);
+  };
+
+  const step = (now) => {
+    const dt = Math.max(0.2, Math.min(2.5, (now - last) / 16.667));
+    last = now;
+    const t = now - born, R = fine ? 96 : 72, R2 = R * R, ring = ripple ? (now - ripple.t) * 1.2 : 0;
+    const dampS = Math.pow(0.84, dt), dampI = Math.pow(0.9, dt), ease = Math.min(1, 0.2 * dt);
+    // dots while something needs them; once they are home and still, hand back to the photo
+    const want = intro || guide || now < burstTill || scatter > 0.5;
+    let busy = 0, growing = false;
+    for (let n = 0; n < N; n++) {
+      if (intro && t < D[n]) { busy++; continue; } // still waiting off-stage
+      const age = t - D[n], landing = intro && age < 900;
+      const x = POS[n * 2], y = POS[n * 2 + 1], tx = TX[n] + SX[n] * scatter, ty = TY[n] + SY[n] * scatter;
+      const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy;
+      if (sizeDirty) {
+        for (let q = 0; q < 2; q++) { const i = n * 2 + q, g = GA[i] - CA[i]; if (Math.abs(g) > 0.01) { CA[i] += g * ease; growing = true; } else CA[i] = GA[i]; }
+      }
+      if (!landing && !ripple && d2 >= R2 && VX[n] * VX[n] + VY[n] * VY[n] < 1e-4 && Math.abs(tx - x) + Math.abs(ty - y) < 0.05) continue;
+      const k = landing ? (0.008 + 0.052 * (age / 900)) * dt : 0.06 * dt, damp = landing ? dampI : dampS;
+      let ax = (tx - x) * k, ay = (ty - y) * k;
+      if (want && d2 < R2 && vis > 0.5) { const d = Math.sqrt(d2) || 1, q = 1 - d / R, f = q * q * 2.6 * dt; ax += (dx / d) * f; ay += (dy / d) * f; }
+      if (ripple && RK[n] !== ripple.id) {
+        const ex = x - ripple.x, ey = y - ripple.y, e = Math.sqrt(ex * ex + ey * ey) || 1;
+        if (e < ring) { RK[n] = ripple.id; const f = 9 * Math.exp(-e / 360); VX[n] += (ex / e) * f; VY[n] += (ey / e) * f; }
+      }
+      const vx = (VX[n] + ax) * damp, vy = (VY[n] + ay) * damp;
+      VX[n] = vx; VY[n] = vy;
+      POS[n * 2] = x + vx * dt; POS[n * 2 + 1] = y + vy * dt;
+      if (vx * vx + vy * vy > 0.0004 || Math.abs(tx - x) + Math.abs(ty - y) > 1.5) busy++;
+    }
+    if (ripple && ring > Math.hypot(W, H)) ripple = null;
+    if (intro && t > 2600) intro = false;
+    if (want) { hero.classList.remove("is-photo"); visTo = fadeS; }
+    else if (busy < N * 0.01) { hero.classList.add("is-photo"); visTo = 0; }
+    vis += (visTo - vis) * Math.min(1, (visTo > vis ? 0.25 : 0.09) * dt);
+    if (Math.abs(visTo - vis) < 0.004) vis = visTo;
+    draw();
+    sizeDirty = growing;
+    raf = busy || ripple || intro || growing || vis !== visTo ? requestAnimationFrame(step) : 0;
+  };
+  const kick = () => { if (ready && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+
+  // the guide: what each control leads to, as a picture and a caption
+  const GUIDES = [
+    [".hx-go, .nav a[href$='#work']", "work", "Selected work · three case studies, then the archive"],
+    [".nav a[href$='#approach']", "approach", "How I work · four habits, each backed by real work"],
+    [".nav a[href$='#experience']", "experience", "Experience · AffinityX, Liffto, SRM Technologies, Sporfy"],
+    [".nav a[href$='#about']", null, "About · designer, analyst, builder"],
+    [".top-act a[href$='.pdf']", "resume", "Résumé · one PDF to download"],
+    [".talk-btn", "talk", "Let's talk · email, copy my address or LinkedIn"],
+    [".hx-mail", "email", "Email · opens your mail app, subject filled in"],
+  ];
+  let gTimer = 0;
+  const say = (text) => { if (!cap) return; if (text) cap.lastElementChild.textContent = text; cap.classList.toggle("on", !!text); };
+  const setGuide = (key, text) => {
+    const r = hero.getBoundingClientRect();
+    if (text && (r.bottom < innerHeight * 0.55 || scatter > 0.5)) return; // only while the stage is in view
+    say(text);
+    if (key === guide) return;
+    guide = key; aim(key); kick();
+  };
+  const wire = () => {
+    for (const [sel, key, text] of GUIDES) document.querySelectorAll(sel).forEach((el) => {
+      const on = () => { clearTimeout(gTimer); gTimer = setTimeout(() => setGuide(key, text), 110); };
+      const off = () => { clearTimeout(gTimer); gTimer = setTimeout(() => setGuide(null, ""), 200); };
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") on(); });
+      el.addEventListener("pointerleave", off);
+      el.addEventListener("focus", on);
+      el.addEventListener("blur", off);
+    });
+  };
+
+  const start = () => {
+    try { build(); } catch (e) { return fail(); }
+    if (!N) return fail();
+    hero.prepend(cv);
+    ready = true;
+    born = performance.now();
+    if (intro) { vis = visTo = 1; stage(); } else hero.classList.add("is-photo");
+    kick();
+    wire();
+    const at = (e) => { const r = hero.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; };
+    hero.addEventListener("pointermove", (e) => { at(e); if (vis > 0) kick(); }, { passive: true });
+    hero.addEventListener("pointerleave", () => { px = py = -1e5; kick(); });
+    hero.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a, button")) return;
+      at(e);
+      if (px < reg.x || px > reg.x + reg.w || py < reg.y || py > reg.y + reg.h) return;
+      burstTill = performance.now() + 1500;
+      ripple = { x: px, y: py, t: performance.now(), id: (ripple ? ripple.id : 0) + 1 };
+      kick();
+    });
+    onScroll(() => {
+      const s = Math.min(1, Math.max(0, (scrollY - H * 0.15) / Math.max(1, H * 0.6))), next = s * s * H * 0.6;
+      if (Math.abs(next - scatter) > 0.5 || (next === 0 && scatter !== 0)) { scatter = next; fadeS = 1 - s * 0.9; kick(); }
+    });
+  };
+  // a changed size measures again and settles straight into the photo
+  let rt = 0;
+  new ResizeObserver(() => {
+    if (!ready) return;
+    const r = hero.getBoundingClientRect();
+    if (Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return;
+    clearTimeout(rt);
+    rt = setTimeout(() => { intro = false; try { build(); } catch (e) { return fail(); } kick(); }, 150);
+  }).observe(hero);
+  // wait for the image and the hero's two fonts (they set where things sit), but never more than a moment
+  const fonts = document.fonts ? Promise.race([Promise.all(['1em "Krona One"', "1em Inter"].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 700))]) : Promise.resolve();
+  const loaded = img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res, rej) => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", rej, { once: true }); });
+  Promise.all([fonts, loaded]).then(() => requestAnimationFrame(start), fail);
 })();

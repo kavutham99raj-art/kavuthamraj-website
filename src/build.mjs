@@ -413,54 +413,39 @@ const homeLd = { "@context": "https://schema.org", "@graph": [
 const rows = heatRows();
 const streak = rows.reduce((t, r) => t + r.cells.filter((n) => n > 0).length, 0);
 const nowCell = [new Date().getFullYear(), new Date().getMonth()];
-// Hero lens: a tangled wireframe (complex) and the same space laid out cleanly (obvious).
-// The pointer is a lens that shows the clean layer through the tangle.
-const lensLayers = () => {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const W = 1440, H = 900;
-  let mess = "";
-  for (let i = 0; i < 70; i++) {
-    const x = rnd() * W, y = rnd() * H, w = 40 + rnd() * 220, h = 8 + rnd() * 90, r = (rnd() - 0.5) * 14;
-    mess += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="${(rnd() * 10).toFixed(0)}" transform="rotate(${r.toFixed(1)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
-  }
-  for (let i = 0; i < 26; i++) mess += `<path d="M${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)} C ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}, ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}, ${(rnd() * W).toFixed(0)} ${(rnd() * H).toFixed(0)}"/>`;
-  for (let i = 0; i < 40; i++) mess += `<circle cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * H).toFixed(0)}" r="${(2 + rnd() * 6).toFixed(0)}"/>`;
-  // clean: a 12-column dashboard: sidebar, top bar, stat cards, a table with even rows
-  let clean = `<rect x="40" y="40" width="200" height="820" rx="16"/>`;
-  for (let i = 0; i < 7; i++) clean += `<rect x="64" y="${96 + i * 44}" width="${120 + (i % 3) * 20}" height="10" rx="5"/>`;
-  clean += `<rect x="272" y="40" width="1128" height="56" rx="14"/>`;
-  for (let i = 0; i < 4; i++) clean += `<rect x="${272 + i * 288}" y="128" width="264" height="120" rx="16"/><rect x="${296 + i * 288}" y="152" width="80" height="10" rx="5"/><rect x="${296 + i * 288}" y="184" width="140" height="28" rx="8"/>`;
-  clean += `<rect x="272" y="280" width="1128" height="580" rx="16"/>`;
-  for (let i = 0; i < 11; i++) {
-    const y = 320 + i * 48;
-    clean += `<rect x="304" y="${y}" width="14" height="14" rx="4"/><rect x="340" y="${y + 2}" width="220" height="10" rx="5"/><rect x="620" y="${y + 2}" width="160" height="10" rx="5"/><rect x="840" y="${y + 2}" width="120" height="10" rx="5"/><rect x="1240" y="${y - 2}" width="120" height="18" rx="9"/>`;
-  }
-  const svg = (cls, body) => `<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
-  return svg("lens-mess", mess) + svg("lens-clean", clean);
+// Hero: a stage. The name runs across the top; the cut-out portrait stands in front of it, so the head covers the
+// lower half of the middle letters; a warm glow and a thin ring sit behind. The promise is on the left, a line about
+// me and the two actions on the right, the companies along the foot. The mascot hangs on the T of the name.
+const mascot = `<span class="mascot" aria-hidden="true"><span class="m-clip"><svg class="m-body" viewBox="0 0 92 96"><path d="M12 2h64a10 10 0 0 1 10 10v56L64 92H12A10 10 0 0 1 2 82V12A10 10 0 0 1 12 2z" fill="#E9B872"/><path d="M86 68 64 92V77a9 9 0 0 1 9-9z" fill="#C9964F"/><g class="m-eyes"><ellipse cx="31" cy="38" rx="6" ry="8" fill="#1B120B"/><ellipse cx="57" cy="38" rx="6" ry="8" fill="#1B120B"/><circle cx="33" cy="35" r="2.2" fill="#fff"/><circle cx="59" cy="35" r="2.2" fill="#fff"/></g><ellipse cx="20" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><ellipse cx="68" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><path d="M38 52q6 6 12 0" fill="none" stroke="#1B120B" stroke-width="3" stroke-linecap="round"/></svg></span><svg class="m-hands" viewBox="0 0 92 18"><rect x="13" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M19 6v6M25 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/><rect x="57" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M63 6v6M69 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/></svg></span>`;
+// one span per letter, so the name can rise letter by letter; the first T carries the mascot
+const heroName = (s) => {
+  let hung = false;
+  return [...s].map((ch, i) => {
+    const t = !hung && ch.toUpperCase() === "T" && (hung = true);
+    return `<span class="hx-l${t ? " hx-t" : ""}" style="--i:${i}">${esc(ch)}${t ? mascot : ""}</span>`;
+  }).join("");
 };
 
 const home = () => `${head({ title: homeTitle, desc: homeDesc, imageAlt: `${profile.brand}, Senior Product Designer`, imageSize: [1200, 630], ld: homeLd })}
-${header("")}
+${header("").replace('class="top"', 'class="top on-dark"')}
 <main id="main">
-<section class="hero night">
-  <div class="lens" aria-hidden="true">${lensLayers()}<span class="lens-ring"><b>obvious</b></span></div>
-  <div class="wrap">
-    <p class="avail rise"><i aria-hidden="true"></i><span>${profile.availability.split(" · ").map((t, i) => (i ? `<span class="avail-it">${i > 1 ? '<span class="avail-sep"> · </span>' : '<span class="avail-sep"> · </span>'}${esc(t)}</span>` : `<b>${esc(t)}</b>`)).join("")}</span></p>
-    <div class="hero-stage">
-      <div class="grid-ov" aria-hidden="true">${"<i></i>".repeat(12)}</div>
-      <h1 class="hero-name"><span class="disp hero-first"><span class="line"><span class="ln" style="--d:60ms">${esc(profile.headline[0])}</span></span></span><span class="disp hero-last">${esc(profile.headline[1])}</span></h1>
-      <figure class="hero-photo rise" style="--d:160ms">
-        <span class="hp-img"><img src="profile.webp" alt="Portrait of ${esc(profile.name)}" width="944" height="1132" decoding="async" fetchpriority="high"></span>
-        <span class="sel" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
-        <span class="mascot" aria-hidden="true"><svg class="m-body" viewBox="0 0 92 96"><path d="M12 2h64a10 10 0 0 1 10 10v56L64 92H12A10 10 0 0 1 2 82V12A10 10 0 0 1 12 2z" fill="#E9B872"/><path d="M86 68 64 92V77a9 9 0 0 1 9-9z" fill="#C9964F"/><g class="m-eyes"><ellipse cx="31" cy="38" rx="6" ry="8" fill="#1B120B"/><ellipse cx="57" cy="38" rx="6" ry="8" fill="#1B120B"/><circle cx="33" cy="35" r="2.2" fill="#fff"/><circle cx="59" cy="35" r="2.2" fill="#fff"/></g><ellipse cx="20" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><ellipse cx="68" cy="51" rx="6" ry="3.5" fill="#D9745E" opacity=".55"/><path d="M38 52q6 6 12 0" fill="none" stroke="#1B120B" stroke-width="3" stroke-linecap="round"/></svg><svg class="m-hands" viewBox="0 0 92 18"><rect x="13" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M19 6v6M25 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/><rect x="57" y="1" width="18" height="15" rx="7.5" fill="#E9B872" stroke="#C9964F" stroke-width="2"/><path d="M63 6v6M69 6v6" stroke="#C9964F" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      </figure>
-      <div class="hero-copy rise" style="--d:220ms">
-        <p class="hero-kicker label">Senior UI/UX &amp; Product Designer · 5+ years</p>
-        <p class="hero-lead">${rich(heroCopy.lead).replace(" <em>", "<br> <em>").replace("complex", `<span class="jumble"><span class="sr-only">complex</span><span aria-hidden="true">${[..."complex"].map((ch, i) => `<i style="--r:${[-14, 9, -6, 12, -10, 7, -12][i]}deg;--y:${[-.18, .12, -.08, .16, -.14, .1, -.06][i]}em">${ch}</i>`).join("")}</span></span>`)}</p>
-        <div class="hero-cta"><a class="btn solid lg" href="#work">See the work</a><a class="chev-link" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
-      </div>
-      <div class="hero-cred rise" style="--d:300ms"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul><button class="grid-btn" type="button" aria-pressed="false">Show grid <kbd>G</kbd></button></div>
+<section class="hx night">
+  <div class="hx-glow" aria-hidden="true"></div>
+  <h1 class="hx-name"><span class="sr">${esc(profile.headline[0])} ${esc(profile.headline[1])}</span><span class="hx-first" aria-hidden="true">${heroName(profile.headline[0])}</span></h1>
+  <img class="hx-me" src="profile.webp" alt="Portrait of ${esc(profile.name)}, smiling" width="944" height="1132" decoding="async" fetchpriority="high">
+  <p class="hx-guide" aria-hidden="true"><i></i><span></span></p>
+  <div class="wrap hx-in">
+    <div class="hx-left">
+      <ul class="hx-tags" aria-label="Availability">${profile.availability.split(" · ").map((t, i) => `<li${i ? "" : ` class="is-live"`}>${i ? [`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 1.5 3.6 9h4l-.9 5.5L12.4 7h-4z" fill="currentColor"/></svg>`, `<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M2 8h12"/></g></svg>`][i - 1] || "" : `<span class="hx-beacon" aria-hidden="true"></span>`}${esc(t)}</li>`).join("")}</ul>
+      <p class="hx-lead">${rich(heroCopy.lead).replace(" <em>", "<br> <em>")}</p>
+    </div>
+    <div class="hx-right">
+      <p class="hx-sub">${esc(heroCopy.subhead)}</p>
+      <div class="hx-cta"><a class="btn lg hx-go" href="#work">See the work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="chev-link hx-mail" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
+    </div>
+    <div class="hx-base">
+      <p class="hx-last" aria-hidden="true">${esc(profile.headline[1])}</p>
+      <div class="hx-cred"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul></div>
     </div>
   </div>
 </section>
