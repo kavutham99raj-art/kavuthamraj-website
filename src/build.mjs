@@ -432,7 +432,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 <section class="hx night">
   <div class="hx-glow" aria-hidden="true"></div>
   <h1 class="hx-name"><span class="sr">${esc(profile.headline[0])} ${esc(profile.headline[1])}</span><span class="hx-first" aria-hidden="true">${heroName(profile.headline[0])}</span></h1>
-  <img class="hx-me" src="profile.webp" alt="Portrait of ${esc(profile.name)}, smiling" width="944" height="1132" decoding="async" fetchpriority="high">
+  <img class="hx-me" src="profile.webp?v=${v("profile.webp")}" alt="Portrait of ${esc(profile.name)}, smiling" width="944" height="1132" decoding="async" fetchpriority="high">
   <p class="hx-guide" aria-hidden="true"><i></i><span></span></p>
   <div class="wrap hx-in">
     <div class="hx-left">
