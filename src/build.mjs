@@ -736,9 +736,29 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   </div>
 </section>
 
+<section id="play" class="sec gm" aria-labelledby="gm-h">
+  <div class="wrap">
+    <div class="sec-head row">
+      <div>${frame("11", "Play")}<h2 class="krona h2 reveal" id="gm-h">Ship it. <em>Squash the bugs.</em></h2></div>
+      <p class="sec-lede reveal">A 20-second break before you go. Bugs pop up on the screen; squash them before release. Gold ones are worth three.</p>
+    </div>
+    <div class="gm-box reveal">
+      <div class="gm-bar"><span>Score <b class="gm-score">0</b></span><span>Time <b class="gm-time">20</b>s</span><span>Best <b class="gm-best">0</b></span></div>
+      <div class="gm-stage" aria-label="Game screen">
+        <div class="gm-ui" aria-hidden="true"><i class="u-top"></i><i class="u-side"></i><i class="u-card"></i><i class="u-card"></i><i class="u-card"></i><i class="u-table"></i></div>
+        <div class="gm-over" role="status" aria-live="polite">
+          <span class="mascot gm-mascot" aria-hidden="true">${mascot.replace('<span class="mascot" aria-hidden="true">', "").replace(/<\/span>$/, "")}</span>
+          <p class="gm-msg">Release is in 20 seconds. Ready?</p>
+          <button type="button" class="btn lg gm-start">Start the game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="contact" class="sec night contact">
   <div class="wrap">
-    ${frame("11", "Contact")}
+    ${frame("12", "Contact")}
     <h2 class="krona display reveal">Let's build <em>what's next.</em></h2>
     <p class="contact-lede reveal">Open to Senior Product Designer, Product Designer and UI/UX roles. Immediate joiner, open to relocation or remote work.</p>
     <div class="contact-line reveal"><a class="contact-mail" href="${mailto}">${esc(profile.email)}<span aria-hidden="true">↗</span></a><button class="copy-mail btn ghost-light" type="button" data-copy="${esc(profile.email)}">Copy email</button><span class="sr copy-status" role="status" aria-live="polite"></span></div>

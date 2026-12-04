@@ -967,3 +967,45 @@ const onScroll = (fn) => {
     if (innerWidth <= 900) { const r = card.getBoundingClientRect(); if (r.top > innerHeight * 0.7 || r.bottom < 0) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
   }));
 })();
+
+/* play: squash the bugs. 20 seconds; bugs come faster as time runs out; a gold one is worth three; best score kept */
+(() => {
+  const sec = document.querySelector(".gm");
+  if (!sec) return;
+  const stage = sec.querySelector(".gm-stage"), over = sec.querySelector(".gm-over"), msg = sec.querySelector(".gm-msg"), start = sec.querySelector(".gm-start");
+  const scoreEl = sec.querySelector(".gm-score"), timeEl = sec.querySelector(".gm-time"), bestEl = sec.querySelector(".gm-best");
+  const BUG = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#f4ece0" stroke-width="2.4" stroke-linecap="round"><path d="M14 18 7 13M34 18l7-5M13 26H5M35 26h8M14 34l-7 5M34 34l7 5M19 11l-3-5M29 11l3-5"/></g><ellipse class="b" cx="24" cy="27" rx="11" ry="13" fill="#d4906f"/><circle cx="24" cy="13" r="6" fill="#d4906f" class="b"/><path d="M24 15v25" stroke="#15110e" stroke-width="2"/><circle cx="21.5" cy="12" r="1.6" fill="#15110e"/><circle cx="26.5" cy="12" r="1.6" fill="#15110e"/></svg>';
+  let best = 0, score = 0, left = 0, timer = 0, spawn = 0, playing = false;
+  try { best = Number(localStorage.getItem("bugBest")) || 0; } catch (e) { /* storage blocked */ }
+  bestEl.textContent = best;
+  const pop = (x, y, t) => { const p = document.createElement("span"); p.className = "gm-plus"; p.textContent = t; p.style.left = x + "px"; p.style.top = y + "px"; stage.append(p); setTimeout(() => p.remove(), 700); };
+  const addBug = () => {
+    if (!playing) return;
+    const r = stage.getBoundingClientRect(), gold = Math.random() < 0.12, life = (gold ? 700 : 1300) - (20 - left) * 25;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "gm-bug" + (gold ? " gold" : ""); b.innerHTML = BUG;
+    b.setAttribute("aria-label", gold ? "Gold bug, worth three" : "Bug");
+    const x = 40 + Math.random() * (r.width - 80), y = 40 + Math.random() * (r.height - 80);
+    b.style.left = x + "px"; b.style.top = y + "px"; b.style.rotate = Math.round(Math.random() * 360) + "deg";
+    b.addEventListener("click", () => { const pts = gold ? 3 : 1; score += pts; scoreEl.textContent = score; b.classList.add("dead"); pop(x, y - 20, "+" + pts); setTimeout(() => b.remove(), 300); });
+    stage.append(b);
+    setTimeout(() => { if (!b.classList.contains("dead")) b.remove(); }, Math.max(450, life));
+    spawn = setTimeout(addBug, Math.max(260, 720 - (20 - left) * 22));
+  };
+  const end = () => {
+    playing = false; clearInterval(timer); clearTimeout(spawn);
+    stage.querySelectorAll(".gm-bug").forEach((b) => b.remove());
+    const record = score > best;
+    if (record) { best = score; bestEl.textContent = best; try { localStorage.setItem("bugBest", String(best)); } catch (e) { /* storage blocked */ } }
+    msg.innerHTML = `You squashed <b>${score}</b> ${score === 1 ? "bug" : "bugs"}${record && score ? ", a new best" : ""}. Fixing bugs before users ever see them is my day job. <a class="gm-talk" href="#contact">Let's talk</a>`;
+    start.textContent = "Play again";
+    over.hidden = false; start.focus({ preventScroll: true });
+  };
+  start.addEventListener("click", () => {
+    score = 0; left = 20; scoreEl.textContent = 0; timeEl.textContent = left; playing = true; over.hidden = true;
+    timer = setInterval(() => { left--; timeEl.textContent = left; if (left <= 0) end(); }, 1000);
+    addBug();
+  });
+  // stop the round if the game scrolls out of view
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing) end(); }).observe(stage);
+})();
