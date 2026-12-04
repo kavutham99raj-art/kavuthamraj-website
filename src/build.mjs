@@ -100,8 +100,8 @@ ${metaIf("google-site-verification", site.verify.google)}${metaIf("msvalidate.01
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${abs(path)}">
-<meta property="og:image" content="${abs(image)}">${imageSize ? `<meta property="og:image:width" content="${imageSize[0]}"><meta property="og:image:height" content="${imageSize[1]}">` : ""}<meta property="og:image:alt" content="${esc(imageAlt || title)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${abs(image)}">
+<meta property="og:image" content="${abs(image)}${image === "og-image.jpg" ? `?v=${v("og-image.jpg")}` : ""}">${imageSize ? `<meta property="og:image:width" content="${imageSize[0]}"><meta property="og:image:height" content="${imageSize[1]}">` : ""}<meta property="og:image:alt" content="${esc(imageAlt || title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${abs(image)}${image === "og-image.jpg" ? `?v=${v("og-image.jpg")}` : ""}">
 ${ld ? ldTag(ld) + "\n" : ""}<meta name="theme-color" content="#f3efe8">
 <link rel="icon" href="${r}favicon.ico" sizes="48x48">
 <link rel="icon" href="${r}favicon-96.png" type="image/png" sizes="96x96">
