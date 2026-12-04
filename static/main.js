@@ -1011,3 +1011,10 @@ const onScroll = (fn) => {
   sec.querySelector(".fx-reset").addEventListener("click", () => { sws.forEach((b) => b.setAttribute("aria-checked", "false")); apply(); });
   apply();
 })();
+
+/* smoothness: every section, the hero and the footer pause their CSS animations while off screen */
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-off", !e.isIntersecting)), { rootMargin: "200px 0px" });
+  document.querySelectorAll("main > section, .foot").forEach((el) => io.observe(el));
+})();

@@ -1361,7 +1361,9 @@ main.theme-sf{--rust:#3D38E3}
 
 /* Sections below the first screen skip layout and paint until they near the viewport; the browser keeps
    each one's real height once it has been shown. Saves main-thread time on phones, mostly during the intro. */
-#more,#approach,#activity,#about,#testimonials,#contact{content-visibility:auto;contain-intrinsic-size:auto 900px}
+#more,#approach,#domains,#activity,#about,#testimonials,#play,#contact{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* sections out of view pause their looping animations (main.js), so the page only animates what you can see */
+.is-off,.is-off *,.is-off *::before,.is-off *::after{animation-play-state:paused!important}
 .case-demo{content-visibility:auto;contain-intrinsic-size:auto 520px}
 
 /* password page for the private interview assignment */

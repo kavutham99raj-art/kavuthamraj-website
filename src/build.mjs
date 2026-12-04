@@ -1,7 +1,7 @@
 import { framerCases } from "./framer-cases.mjs";
 import steadfast from "./steadfast-case.mjs";
 import customerlabs from "./customerlabs-case.mjs";
-import { writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
@@ -63,7 +63,8 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 const hasResume = existsSync(new URL("../static/resume.pdf", import.meta.url));
 // Content hashes on CSS and JS links, so browsers fetch the new files after every change.
 const v = (file) => createHash("sha1").update(readFileSync(STATIC + file)).digest("hex").slice(0, 8);
-const cssV = v("styles.css"), jsV = v("main.js");
+// the stylesheet is pruned against the pages, so its version also follows the page sources
+const cssV = createHash("sha1").update(["styles.css", "brief.css", "main.js"].map((f) => readFileSync(STATIC + f, "utf8")).join("") + readdirSync(new URL(".", import.meta.url)).filter((f) => /\.(mjs|html)$/.test(f)).map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("")).digest("hex").slice(0, 8), jsV = v("main.js");
 const linkedin = profile.links.find((l) => l.label === "LinkedIn").href;
 const behance = profile.links.find((l) => l.label === "Behance").href;
 const behanceProfile = profile.links.find((l) => l.label === "Behance profile").href;
@@ -1378,4 +1379,11 @@ function xpDuration(dates) {
 function xpYears() {
   const first = Math.min(...experience.map((e) => xpParse(e.dates.split(" to ")[0])));
   return Math.floor((xpParse("present") - first) / 12);
+}
+
+// Last step: drop CSS rules that no built page or script can match.
+{
+  const { pruneCss } = await import("./prune-css.mjs");
+  const r = pruneCss(OUT);
+  console.log(`CSS: ${Math.round(r.before / 1024)}KB → ${Math.round(r.after / 1024)}KB, ${r.removed} unused rules removed`);
 }
