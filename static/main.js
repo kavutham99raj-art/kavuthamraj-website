@@ -955,3 +955,26 @@ const onScroll = (fn) => {
   const loaded = img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res, rej) => { img.addEventListener("load", res, { once: true }); img.addEventListener("error", rej, { once: true }); });
   Promise.all([fonts, loaded]).then(() => requestAnimationFrame(start), fail);
 })();
+
+/* domains: the key lights up a family (hover, focus or tap), the table flips in on view, the glow follows the pointer */
+(() => {
+  const sec = document.querySelector(".dm");
+  if (!sec) return;
+  const table = sec.querySelector(".dm-table"), fams = [...sec.querySelectorAll(".dm-fam")];
+  let pinned = null;
+  const show = (g) => { if (g) sec.dataset.g = g; else delete sec.dataset.g; fams.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === pinned))); };
+  fams.forEach((b) => {
+    b.addEventListener("pointerenter", () => show(b.dataset.g));
+    b.addEventListener("pointerleave", () => show(pinned));
+    b.addEventListener("focus", () => show(b.dataset.g));
+    b.addEventListener("blur", () => show(pinned));
+    b.addEventListener("click", () => { pinned = pinned === b.dataset.g ? null : b.dataset.g; show(pinned); });
+  });
+  sec.querySelectorAll(".dm-el").forEach((el) => {
+    el.addEventListener("pointerenter", () => { if (!pinned) show(el.dataset.g); });
+    el.addEventListener("pointerleave", () => show(pinned));
+  });
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { table.classList.add("in"); o.disconnect(); } }, { threshold: 0.2 }).observe(table);
+  if (reduceMotion || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  sec.addEventListener("pointermove", (e) => { const r = sec.getBoundingClientRect(); sec.style.setProperty("--mx", (e.clientX - r.left) + "px"); sec.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
+})();

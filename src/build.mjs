@@ -426,12 +426,23 @@ const heroName = (s) => {
   }).join("");
 };
 
+const INDUSTRIES = ["B2B SaaS", "ERP", "B2C Applications", "Sports Tech", "FinTech", "Accounting & Finance", "Payroll & HR Tech", "AI Products", "EdTech", "Marketing Tech", "Resource Management", "Class Management", "Slot & Locker Management", "Order & Item Management", "Fashion & Apparel Tech", "E-commerce", "Food Tech", "Messaging Platforms"];
+const DM_ICON = (k) => `<svg class="dm-ic" viewBox="0 0 24 24" aria-hidden="true">${({"plat":"<path d=\"M12 3 21 8l-9 5-9-5z\"/><path d=\"m3 12.5 9 5 9-5\"/><path d=\"m3 17 9 5 9-5\"/>","money":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 8.5h-4.5a2 2 0 0 0 0 4h3a2 2 0 0 1 0 4H8.5M12 6.5v1.8M12 16.5v1.8\"/>","ops":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1\"/>","vert":"<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/>"})[k]}</svg>`;
+// which cases show each domain
+const DM_CASES = { "B2B SaaS": ["titan", "steadfast"], ERP: ["titan", "erp"], "B2C Applications": ["cyberdine"], "AI Products": ["steadfast"], "Messaging Platforms": ["next-messenger"], "Marketing Tech": ["customerlabs"], "Payroll & HR Tech": ["payroll"], "Order & Item Management": ["titan", "cyberdine"], "Slot & Locker Management": ["erp"], "Class Management": ["erp"], "Sports Tech": ["erp"], EdTech: ["educonnect"], "Fashion & Apparel Tech": ["rang-clothing"], "E-commerce": ["sports-ecommerce"], "Food Tech": ["cyberdine"] };
+const DM_NAMES = { titan: "Titan", steadfast: "Steadfast", cyberdine: "Cyberdine", erp: "Sporfy Tracker", "next-messenger": "Next Messenger", customerlabs: "CustomerLabs", payroll: "Payroll", educonnect: "Educonnect", "rang-clothing": "Rang Clothing", "sports-ecommerce": "Sports E-commerce" };
+const DM_GROUPS = [
+  { k: "plat", t: "Platforms", items: [["Bs", "B2B SaaS"], ["Er", "ERP"], ["Bc", "B2C Applications"], ["Ai", "AI Products"], ["Ms", "Messaging Platforms"], ["Mt", "Marketing Tech"]] },
+  { k: "money", t: "Money", items: [["Ft", "FinTech"], ["Af", "Accounting & Finance"], ["Ph", "Payroll & HR Tech"]] },
+  { k: "ops", t: "Operations", items: [["Rm", "Resource Management"], ["Cm", "Class Management"], ["Sl", "Slot & Locker Management"], ["Oi", "Order & Item Management"]] },
+  { k: "vert", t: "Verticals", items: [["St", "Sports Tech"], ["Ed", "EdTech"], ["Fa", "Fashion & Apparel Tech"], ["Ec", "E-commerce"], ["Fd", "Food Tech"]] },
+];
 const home = () => `${head({ title: homeTitle, desc: homeDesc, imageAlt: `${profile.brand}, Senior Product Designer`, imageSize: [1200, 630], ld: homeLd })}
 ${header("").replace('class="top"', 'class="top on-dark"')}
 <main id="main">
 <section class="hx night">
   <div class="hx-glow" aria-hidden="true"></div>
-  <h1 class="hx-name"><span class="sr">${esc(profile.headline[0])} ${esc(profile.headline[1])}</span><span class="hx-first" aria-hidden="true">${heroName(profile.headline[0])}</span></h1>
+  <h1 class="hx-name"><span class="sr">${esc(profile.headline[0])}</span><span class="hx-first" aria-hidden="true">${heroName(profile.headline[0])}</span></h1>
   <img class="hx-me" src="profile.webp?v=${v("profile.webp")}" alt="Portrait of ${esc(profile.name)}, smiling" width="944" height="1132" decoding="async" fetchpriority="high">
   <p class="hx-guide" aria-hidden="true"><i></i><span></span></p>
   <div class="wrap hx-in">
@@ -444,8 +455,8 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
       <div class="hx-cta"><a class="btn lg hx-go" href="#work">See the work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="chev-link hx-mail" href="${mailto}">Email me <span aria-hidden="true">›</span></a></div>
     </div>
     <div class="hx-base">
-      <p class="hx-last" aria-hidden="true">${esc(profile.headline[1])}</p>
       <div class="hx-cred"><span class="label">Worked at</span><ul>${companies.map((c) => `<li><img src="${esc(c.logo)}" alt="" width="90" height="90" decoding="async"><span>${esc(c.name)}</span></li>`).join("")}</ul></div>
+      <div class="hx-cred hx-ind"><span class="label">Industries &amp; Product Domains I’ve Worked Across</span><div class="hx-roll"><ul>${INDUSTRIES.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><ul aria-hidden="true">${INDUSTRIES.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></div>
     </div>
   </div>
 </section>
@@ -561,10 +572,21 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   </div>
 </section>
 
+<section id="domains" class="sec night dm" aria-labelledby="dm-h">
+  <div class="wrap">
+    <div class="sec-head row">
+      <div>${frame("05", "Domains")}<h2 class="krona h2 reveal" id="dm-h">The periodic table <em>of what I’ve designed for.</em></h2></div>
+      <p class="sec-lede reveal">Industries and product domains I’ve worked across. Point at a family to light it up.</p>
+    </div>
+    <div class="dm-key reveal" role="group" aria-label="Families">${DM_GROUPS.map((g) => `<button type="button" class="dm-fam" data-g="${g.k}" aria-pressed="false">${DM_ICON(g.k)}${esc(g.t)} <span>${g.items.length}</span></button>`).join("")}</div>
+    <ol class="dm-table">${(() => { let n = 0; const cells = DM_GROUPS.flatMap((g) => g.items.map(([sym, name]) => `<li class="dm-el g-${g.k}" data-g="${g.k}" style="--i:${n}"><span class="dm-n">${String(++n).padStart(2, "0")}</span>${DM_ICON(g.k)}<b class="dm-sym">${sym}</b><span class="dm-name">${esc(name)}</span>${(DM_CASES[name] || []).length ? `<span class="dm-cases">${DM_CASES[name].map((k) => `<a href="work/${k}.html">${esc(DM_NAMES[k])}</a>`).join("")}</span>` : `<span class="dm-grp">${esc(g.t)}</span>`}</li>`)); return cells.join(""); })()}</ol>
+  </div>
+</section>
+
 <section id="experience" class="sec night-2 xp">
   <div class="wrap xp-grid">
     <div class="xp-side">
-      ${frame("05", "Experience")}
+      ${frame("06", "Experience")}
       <h2 class="krona h2 reveal">Forged in startups. <em>Designed for&nbsp;scale.</em></h2>
       <p class="xp-sum reveal"><span><b>${xpYears()}+</b>years</span><span><b>${experience.length}</b>product teams</span></p>
       <p class="xp-lede reveal">End to end across B2B, B2C, SaaS, ERP and back-office products. I design the system. Then I build it.</p>
@@ -588,7 +610,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 <section id="about" class="sec">
   <div class="wrap">
     <div class="about">
-      <div>${frame("06", "About")}<h2 class="krona h2 ab-h reveal" data-on="builder"><span class="ab-w" data-w="designer">Designer,</span> <em class="ab-w" data-w="analyst">analyst,</em> <span class="ab-w" data-w="builder">builder.</span><i class="ab-mark" aria-hidden="true"></i></h2></div>
+      <div>${frame("07", "About")}<h2 class="krona h2 ab-h reveal" data-on="builder"><span class="ab-w" data-w="designer">Designer,</span> <em class="ab-w" data-w="analyst">analyst,</em> <span class="ab-w" data-w="builder">builder.</span><i class="ab-mark" aria-hidden="true"></i></h2></div>
       <div class="about-copy">
         <p class="ab-lede reveal">${esc(profile.aboutLede)}</p>
         <ol class="ab-roles">${profile.roles.map((r, i) => `<li class="ab-role reveal${r.w === "builder" ? " is-on" : ""}" data-w="${r.w}" tabindex="0" style="--d:${i * 90}ms"><span class="ab-n">0${i + 1}</span><b>${esc(r.t)}</b><p>${esc(r.d)}${r.href ? ` <a class="ab-link" href="${esc(r.href)}">${esc(r.cta)} <span aria-hidden="true">→</span></a>` : ""}</p></li>`).join("")}</ol>
@@ -621,7 +643,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 <section id="testimonials" class="sec">
   <div class="wrap">
     <div class="sec-head row">
-      <div>${frame("07", "Testimonials")}<h2 class="krona h2 reveal">In their own <em>words.</em></h2></div>
+      <div>${frame("08", "Testimonials")}<h2 class="krona h2 reveal">In their own <em>words.</em></h2></div>
       <p class="sec-lede reveal">Recommendations on LinkedIn from a design lead who managed me, a fellow designer and two engineers I built with. <a class="text-link" href="${recommendationsUrl}" target="_blank" rel="noopener">Read them on LinkedIn ↗${newTab}</a></p>
     </div>
     <div class="quotes">
@@ -633,7 +655,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 <section id="visual" class="sec sec-tight">
   <div class="wrap">
     <div class="sec-head row">
-      <div>${frame("08", "Visual design")}<h2 class="krona h2 reveal">Posters, social, <em>event creatives.</em></h2></div>
+      <div>${frame("09", "Visual design")}<h2 class="krona h2 reveal">Posters, social, <em>event creatives.</em></h2></div>
       <p class="sec-lede reveal">Some of the visual design I have done alongside product work, for SRM Technologies and Sporfy.</p>
     </div>
     <button class="vd-banner reveal" type="button" data-vd aria-haspopup="dialog">
@@ -661,7 +683,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 <section id="activity" class="sec">
   <div class="wrap">
     <div class="sec-head row">
-      <div>${frame("09", "Figma activity")}<h2 class="krona h2 reveal">Always <em>designing.</em></h2></div>
+      <div>${frame("10", "Figma activity")}<h2 class="krona h2 reveal">Always <em>designing.</em></h2></div>
       <p class="sec-lede reveal">Five years of product design, shipped every month, in Figma.</p>
     </div>
     <div class="always">
@@ -686,7 +708,7 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
 
 <section id="contact" class="sec night contact">
   <div class="wrap">
-    ${frame("10", "Contact")}
+    ${frame("11", "Contact")}
     <h2 class="krona display reveal">Let's build <em>what's next.</em></h2>
     <p class="contact-lede reveal">Open to Senior Product Designer, Product Designer and UI/UX roles. Immediate joiner, open to relocation or remote work.</p>
     <div class="contact-line reveal"><a class="contact-mail" href="${mailto}">${esc(profile.email)}<span aria-hidden="true">↗</span></a><button class="copy-mail btn ghost-light" type="button" data-copy="${esc(profile.email)}">Copy email</button><span class="sr copy-status" role="status" aria-live="polite"></span></div>
