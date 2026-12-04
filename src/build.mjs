@@ -457,6 +457,13 @@ const fitPanels = () => [...FIT_DOMAINS, null].map((d, i) => {
     <a class="btn lg fit-go" href="#contact">Let’s talk about your team</a>
   </div>`;
 }).join("");
+const FX_STEPS = [
+  { k: "hier", t: "Hierarchy", d: "Make the important thing the biggest thing: the total and the Pay button." },
+  { k: "space", t: "Spacing", d: "Give it room on an 8px rhythm, so the eye can rest and scan." },
+  { k: "contrast", t: "Contrast", d: "Real text colour, readable at a glance. WCAG AA, not grey on grey." },
+  { k: "group", t: "Grouping", d: "Related things together: items, tip, total. Proximity does the explaining." },
+  { k: "feedback", t: "Feedback", d: "Show what is selected, what you will pay and that it is safe." },
+];
 const home = () => `${head({ title: homeTitle, desc: homeDesc, imageAlt: `${profile.brand}, Senior Product Designer`, imageSize: [1200, 630], ld: homeLd })}
 ${header("").replace('class="top"', 'class="top on-dark"')}
 <main id="main">
@@ -493,8 +500,8 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   <div class="wrap">
     <div class="sec-head">
       ${frame("01", "Selected work")}
-      <h2 class="krona h2 lg reveal">25+ shipped.<br> <em>Three, up close.</em></h2>
-      <p class="sec-lede reveal">Three picks from 25+ products: restaurant ordering, an enterprise back office and an AI delivery platform. Each opens with a 30-second summary, then the problem, the decisions I made, and what changed.</p>
+      <h2 class="krona h2 lg reveal">30+ shipped.<br> <em>Three, up close.</em></h2>
+      <p class="sec-lede reveal">Three picks from 30+ products: restaurant ordering, an enterprise back office and an AI delivery platform. Each opens with a 30-second summary, then the problem, the decisions I made, and what changed.</p>
     </div>
     <div class="cards">
       ${homeFeatured.map((f, i) => `<article class="card reveal" style="--acc:${esc(f.accent || "#a3502c")}" aria-labelledby="c-${f.key}">
@@ -736,20 +743,44 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   </div>
 </section>
 
-<section id="play" class="sec gm" aria-labelledby="gm-h">
+<section id="play" class="sec fx" aria-labelledby="fx-h">
   <div class="wrap">
     <div class="sec-head row">
-      <div>${frame("11", "Play")}<h2 class="krona h2 reveal" id="gm-h">Ship it. <em>Squash the bugs.</em></h2></div>
-      <p class="sec-lede reveal">A 20-second break before you go. Bugs pop up on the screen; squash them before release. Gold ones are worth three.</p>
+      <div>${frame("11", "Try it")}<h2 class="krona h2 reveal" id="fx-h">Fix this screen. <em>Five switches.</em></h2></div>
+      <p class="sec-lede reveal">This bill screen is how a lot of software ships. Turn on one design principle at a time and watch it go from confusing to obvious.</p>
     </div>
-    <div class="gm-box reveal">
-      <div class="gm-bar"><span>Score <b class="gm-score">0</b></span><span>Time <b class="gm-time">20</b>s</span><span>Best <b class="gm-best">0</b></span></div>
-      <div class="gm-stage" aria-label="Game screen">
-        <div class="gm-ui" aria-hidden="true"><i class="u-top"></i><i class="u-side"></i><i class="u-card"></i><i class="u-card"></i><i class="u-card"></i><i class="u-table"></i></div>
-        <div class="gm-over" role="status" aria-live="polite">
-          <span class="mascot gm-mascot" aria-hidden="true">${mascot.replace('<span class="mascot" aria-hidden="true">', "").replace(/<\/span>$/, "")}</span>
-          <p class="gm-msg">Release is in 20 seconds. Ready?</p>
-          <button type="button" class="btn lg gm-start">Start the game</button>
+    <div class="fx-grid">
+      <div class="fx-controls reveal">
+        <div class="fx-meter" aria-live="polite"><div class="fx-meter-top"><span class="label">UX score <b class="fx-num">0</b>/100</span><b class="fx-word">Confusing</b></div><div class="fx-track"><i class="fx-fill"></i></div></div>
+        <ul class="fx-list">${FX_STEPS.map((p) => `<li><button type="button" class="fx-sw" role="switch" aria-checked="false" data-p="${p.k}"><span class="fx-no" aria-hidden="true">0${FX_STEPS.indexOf(p) + 1}</span><span class="fx-t"><b>${esc(p.t)}</b><small>${esc(p.d)}</small></span><span class="fx-knob" aria-hidden="true"></span></button></li>`).join("")}</ul>
+        <div class="fx-actions"><button type="button" class="btn lg fx-all">Fix it all</button><button type="button" class="fx-hold" disabled>Hold to compare</button><button type="button" class="fx-reset">Start over</button></div>
+        <p class="fx-done" hidden>That is how I work on every screen: one principle at a time, until it feels obvious. <a href="#contact">Let’s talk</a></p>
+      </div>
+      <div class="fx-stage reveal" aria-label="Bill screen preview"><div class="fx-sparks" aria-hidden="true">${"<i></i>".repeat(14)}</div>
+        <div class="fx-phone">
+          <div class="fx-screen">
+            <p class="cd-status" aria-hidden="true"><b>9:41</b><span><i></i><i></i><i></i><i></i><em></em></span></p>
+            <span class="fx-red r-hier" aria-hidden="true">Grand total 22 · one primary</span>
+            <span class="fx-red r-space" aria-hidden="true">8px rhythm · 16 / 12 / 8</span>
+            <span class="fx-red r-contrast" aria-hidden="true">Contrast 12.6 : 1 · AA ✓</span>
+            <span class="fx-red r-group" aria-hidden="true">4 groups · full-width rules</span>
+            <span class="fx-red r-feedback" aria-hidden="true">State: selected · total on button</span>
+            <span class="fx-stamp" aria-hidden="true">Shipped</span>
+            <div class="cd-head"><span class="cd-logo" aria-hidden="true"></span><p><b class="cd-name">Green leaf Restaurant</b><span class="cd-loc">Adyar, Chennai</span></p></div>
+            <div class="cd-meta"><p><b>Bill no: 00001</b><span>Captain : Kavuthamraj</span></p><p class="r"><b>Table 2</b><span>12 Jan 2024 | 07:30 PM</span></p></div>
+            <div class="cd-table">
+              <p class="cd-th"><span>Items</span><span>Rate</span><span>Qty</span><span>Amount</span></p>
+              <p class="cd-tr"><span>Chicken Tikka</span><span>150</span><span>4</span><span>600</span></p>
+              <p class="cd-tr"><span>Spicy Garlic Chicken</span><span>150</span><span>1</span><span>150</span></p>
+              <p class="cd-sub"><span>Sub Total</span><span>₹750</span></p>
+            </div>
+            <div class="cd-total"><p><b>Total Amount</b><span>Including 30.0 in Taxes</span></p><b class="cd-amt">₹750</b></div>
+            <div class="cd-tip"><p class="cd-tip-l">Tip to Kavuthamraj</p><div class="cd-tip-row"><div class="cd-chips"><span>10%</span><span class="on">20%</span><span>30%</span></div><b class="cd-tip-a">₹150</b></div></div>
+            <div class="cd-grand"><b>Grand Total</b><b class="cd-g">₹900</b></div>
+            <p class="cd-note">Pay by UPI · Secure · Receipt by SMS</p>
+            <div class="cd-bar"><span class="cd-dl">Download Bill</span><span class="cd-pay">Pay <em>₹900</em></span></div>
+            <i class="cd-home" aria-hidden="true"></i>
+          </div>
         </div>
       </div>
     </div>
