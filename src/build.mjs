@@ -437,6 +437,26 @@ const DM_GROUPS = [
   { k: "ops", t: "Operations", items: [["Rm", "Resource Management"], ["Cm", "Class Management"], ["Sl", "Slot & Locker Management"], ["Oi", "Order & Item Management"]] },
   { k: "vert", t: "Verticals", items: [["St", "Sports Tech"], ["Ed", "EdTech"], ["Fa", "Fashion & Apparel Tech"], ["Ec", "E-commerce"], ["Fd", "Food Tech"]] },
 ];
+const FIT_FAMILIES = [
+  { k: "plat", t: "Software platforms", bring: ["Dense tables and dashboards that stay fast and readable", "Roles, permissions and approval flows", "AI features people can review and trust"], cases: ["titan", "steadfast"] },
+  { k: "money", t: "Money and finance", bring: ["Pay runs, payslips, bills and tips that add up at a glance", "Status you can trust: paid, pending, failed", "Fewer errors on screens where mistakes cost money"], cases: ["payroll", "cyberdine"] },
+  { k: "ops", t: "Operations", bring: ["Scheduling, booking, orders and stock in one clear flow", "Staff screens built for people on shift", "Tables that keep working while data loads"], cases: ["erp", "titan"] },
+  { k: "vert", t: "Consumer and industry apps", bring: ["Consumer apps people return to (Sporfy: 50K+ downloads)", "Mobile flows from first screen to checkout", "One design language across customer and staff apps"], cases: ["erp", "cyberdine"] },
+];
+const FIT_DOMAINS = DM_GROUPS.flatMap((g) => g.items.map(([, n]) => ({ n, f: g.k })));
+const fitPanels = () => [...FIT_DOMAINS, null].map((d, i) => {
+  const fam = d ? FIT_FAMILIES.find((x) => x.k === d.f) : null;
+  const cases = d ? (DM_CASES[d.n] || fam.cases) : ["titan", "cyberdine", "steadfast"];
+  const bring = d ? fam.bring : ["The same patterns: dense data, many roles, money and status", "A fast start: I learn the domain with your users and your team", "A design system your developers can build from"];
+  return `<div class="fit-panel" data-i="${i}"${i ? " hidden" : ""}>
+    <p class="label">If you are hiring for</p>
+    <h3 class="fit-name">${d ? esc(d.n) : "Your industry"}</h3>
+    <p class="fit-yes">${d ? "I have designed for this. Here is what I bring on day one." : "New to me? So was every one of these, once. Here is what carries over."}</p>
+    <ul class="fit-bring">${bring.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p class="fit-proof"><span class="label">See it in</span>${cases.map((k) => `<a href="work/${k}.html">${esc(DM_NAMES[k])} <span aria-hidden="true">→</span></a>`).join("")}</p>
+    <a class="btn lg fit-go" href="#contact">Let’s talk about your team</a>
+  </div>`;
+}).join("");
 const home = () => `${head({ title: homeTitle, desc: homeDesc, imageAlt: `${profile.brand}, Senior Product Designer`, imageSize: [1200, 630], ld: homeLd })}
 ${header("").replace('class="top"', 'class="top on-dark"')}
 <main id="main">
@@ -572,14 +592,24 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   </div>
 </section>
 
-<section id="domains" class="sec night dm" aria-labelledby="dm-h">
+<section id="domains" class="sec night fit" aria-labelledby="fit-h">
   <div class="wrap">
     <div class="sec-head row">
-      <div>${frame("05", "Domains")}<h2 class="krona h2 reveal" id="dm-h">The periodic table <em>of what I’ve designed for.</em></h2></div>
-      <p class="sec-lede reveal">Industries and product domains I’ve worked across. Point at a family to light it up.</p>
+      <div>${frame("05", "Domains")}<h2 class="krona h2 reveal" id="fit-h">New industry? <em>I’ve started from zero ${FIT_DOMAINS.length} times.</em></h2></div>
+      <p class="sec-lede reveal">Pick your industry and see what I bring to your team on day one.</p>
     </div>
-    <div class="dm-key reveal" role="group" aria-label="Families">${DM_GROUPS.map((g) => `<button type="button" class="dm-fam" data-g="${g.k}" aria-pressed="false">${DM_ICON(g.k)}${esc(g.t)} <span>${g.items.length}</span></button>`).join("")}</div>
-    <ol class="dm-table">${(() => { let n = 0; const cells = DM_GROUPS.flatMap((g) => g.items.map(([sym, name]) => `<li class="dm-el g-${g.k}" data-g="${g.k}" style="--i:${n}"><span class="dm-n">${String(++n).padStart(2, "0")}</span>${DM_ICON(g.k)}<b class="dm-sym">${sym}</b><span class="dm-name">${esc(name)}</span>${(DM_CASES[name] || []).length ? `<span class="dm-cases">${DM_CASES[name].map((k) => `<a href="work/${k}.html">${esc(DM_NAMES[k])}</a>`).join("")}</span>` : `<span class="dm-grp">${esc(g.t)}</span>`}</li>`)); return cells.join(""); })()}</ol>
+    <div class="fit-grid">
+      <div class="fit-pick reveal" role="group" aria-label="Your industry">
+        ${FIT_FAMILIES.map((fam) => `<div class="fit-fam"><p class="label">${esc(fam.t)}</p><div class="fit-chips">${FIT_DOMAINS.map((d, i) => d.f === fam.k ? `<button type="button" class="fit-chip" data-i="${i}" aria-pressed="${i === 0}" aria-controls="fit-card">${esc(d.n)}</button>` : "").join("")}</div></div>`).join("")}
+        <div class="fit-fam"><div class="fit-chips"><button type="button" class="fit-chip is-other" data-i="${FIT_DOMAINS.length}" aria-pressed="false" aria-controls="fit-card">Something else?</button></div></div>
+      </div>
+      <div class="fit-card reveal" id="fit-card" aria-live="polite">${fitPanels()}</div>
+    </div>
+    <ul class="fit-why">
+      <li class="reveal"><b>Same problem, every industry.</b> Dense tables, many roles, money and status that must be clear. I have solved them in ${FIT_DOMAINS.length} domains.</li>
+      <li class="reveal"><b>Learns a domain fast.</b> Each of these started from zero, often as the only designer on the team, as on Cyberdine and Steadfast.</li>
+      <li class="reveal"><b>Builds things that last.</b> Titan’s design system has 60+ components that designers and developers both build from.</li>
+    </ul>
   </div>
 </section>
 
