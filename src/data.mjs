@@ -179,7 +179,7 @@ export const experience = [
     note: "Owned end-to-end UX and UI for Titan, a SaaS back-office and ERP, from research to interactive Figma and code-based prototypes. Built its tokenized MUI v6 and Figma design system (60+ components, light and dark), which halved design-related QA defects (10 to 5 per sprint) and lifted front-end velocity 25%. A/B-tested skeleton loading against the old spinner: perceived waits down 40%, 'app is stuck' reports to zero.",
   },
   {
-    role: "Founding Member and Design Lead",
+    role: "Founding Member & Product Designer",
     company: "Liffto Technologies",
     team: "Founding team · sole designer on 4 product lines and 2 client websites · one shared design system",
     tags: ["Founding team", "Hospitality", "AI SaaS", "B2B"],
