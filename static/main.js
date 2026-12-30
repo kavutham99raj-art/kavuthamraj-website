@@ -638,7 +638,7 @@ const onScroll = (fn) => {
 
 /* hero portrait: the cut-out redrawn as dots on the GPU, used three ways.
    1. The opening: dots stream in from every edge, settle into the portrait, and the portrait turns into the photo.
-   2. The guide: point at a button or a menu item and the photo dissolves into dots that draw where it leads (three
+   2. The guide: point at a button or a menu item and the photo dissolves into dots that draw where it leads (four
       cards for the work, steps for how I work, a timeline, a page, a speech bubble, an envelope), with a caption.
       Move away and they become the photo again.
    3. A click on the photo sends a ripple through it; scrolling away lifts the dots off like dust.
@@ -731,9 +731,9 @@ const onScroll = (fn) => {
   // the guide's pictures, drawn in white on a canvas the size of the portrait, then read back on the dot grid
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   const DRAW = {
-    work: (g, s) => { // three case cards and an arrow down to them
-      const cw = s * 0.2, ch = s * 0.27, gap = s * 0.05, x0 = -(cw * 1.5 + gap), y0 = -ch * 0.7;
-      for (let k = 0; k < 3; k++) {
+    work: (g, s) => { // four case cards and an arrow down to them
+      const n = 4, cw = s * 0.138, ch = s * 0.22, gap = s * 0.03, x0 = -(n * cw + (n - 1) * gap) / 2, y0 = -ch * 0.7;
+      for (let k = 0; k < n; k++) {
         const x = x0 + k * (cw + gap);
         rr(g, x, y0, cw, ch, s * 0.025); g.stroke();
         g.fillRect(x + cw * 0.15, y0 + ch * 0.15, cw * 0.7, ch * 0.34);
@@ -888,7 +888,7 @@ const onScroll = (fn) => {
 
   // the guide: what each control leads to, as a picture and a caption
   const GUIDES = [
-    [".hx-go, .nav a[href$='#work']", "work", "Selected work · three case studies, then the archive"],
+    [".hx-go, .nav a[href$='#work']", "work", "Selected work · four case studies, then the archive"],
     [".nav a[href$='#approach']", "approach", "How I work · four habits, each backed by real work"],
     [".nav a[href$='#experience']", "experience", "Experience · AffinityX, Liffto, SRM Technologies, Sporfy"],
     [".nav a[href$='#about']", null, "About · designer, analyst, builder"],

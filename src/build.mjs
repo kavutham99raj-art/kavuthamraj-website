@@ -383,8 +383,8 @@ const FLAGS = {
 
 const outcomes = (list) => `<dl class="outcomes">${list.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl>`;
 
-// Home: three flagship cases. Other client work and concepts move to the archive page.
-const HOME_KEYS = ["cyberdine", "titan", "steadfast"];
+// Home: four flagship cases. Other client work and concepts move to the archive page.
+const HOME_KEYS = ["cyberdine", "titan", "steadfast", "erp"];
 const homeFeatured = featured.filter((f) => HOME_KEYS.includes(f.key));
 const featuredKeys = new Set(HOME_KEYS);
 const others = projects.filter((p) => !featuredKeys.has(p.key));
@@ -392,7 +392,7 @@ const clientWork = () => others.filter((p) => !isConcept(framerCases[p.case] || 
 const concepts = () => others.filter((p) => isConcept(framerCases[p.case] || {}));
 const archiveAll = () => [...clientWork(), ...concepts()];
 // the covers fanned on the home page's archive banner, back to front
-const ARCHIVE_DECK = ["redbus", "rang", "educonnect", "erp", "payroll"];
+const ARCHIVE_DECK = ["redbus", "rang", "educonnect", "present-onboard", "payroll"];
 const SHORT = { payroll: "Payroll", erp: "Sporfy Tracker", educonnect: "Educonnect", rang: "Rang Clothing", redbus: "RedBus pass", "m-music": "M-Music" };
 
 // Structured data: one Person (with a stable @id), the portfolio as a WebSite, and the home page as a ProfilePage.
@@ -501,8 +501,8 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   <div class="wrap">
     <div class="sec-head">
       ${frame("01", "Selected work")}
-      <h2 class="krona h2 lg reveal">30+ shipped.<br> <em>Three, up close.</em></h2>
-      <p class="sec-lede reveal">Three picks from 30+ products: restaurant ordering, an enterprise back office and an AI delivery platform. Each opens with a 30-second summary, then the problem, the decisions I made, and what changed.</p>
+      <h2 class="krona h2 lg reveal">30+ shipped.<br> <em>Four, up close.</em></h2>
+      <p class="sec-lede reveal">Four picks from 30+ products: restaurant ordering, an enterprise back office, an AI delivery platform and a sports ERP. The first three open with a 30-second summary, then the problem, the decisions I made, and what changed.</p>
     </div>
     <div class="cards">
       ${homeFeatured.map((f, i) => `<article class="card reveal" style="--acc:${esc(f.accent || "#a3502c")}" aria-labelledby="c-${f.key}">
@@ -525,9 +525,28 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
   </div>
 </section>
 
+<section id="more" class="sec sec-tight">
+  <div class="wrap">
+    <div class="sec-head row">
+      <div>${frame("02", "Archive")}<h2 class="krona h2 reveal">More work, <em>${archiveAll().length} projects.</em></h2></div>
+      <p class="sec-lede reveal">Shorter client work, from two days to three months, plus concepts kept for range.</p>
+    </div>
+    <a class="ar-banner reveal" href="archive.html">
+      <span class="ar-copy">
+        <span class="label">${clientWork().length} client projects · ${concepts().length} concepts</span>
+        <strong class="krona">Payroll,<br>e-commerce and more</strong>
+        <span class="ar-sub">Sporfy · Rang Clothing · Myhhub · CustomerLabs · self-initiated</span>
+        <span class="ar-cta">Open the archive <i aria-hidden="true">→</i></span>
+      </span>
+      <span class="ar-deck" aria-hidden="true">${ARCHIVE_DECK.map((k) => archiveAll().find((p) => p.key === k)).filter(Boolean).map((p, i) => `<span class="ar-card" style="--i:${i}"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:700px) 50vw, 320px")} alt="" width="1200" height="900" loading="lazy" decoding="async"><b>${esc(SHORT[p.key] || p.title.split(":")[0])}</b></span>`).join("")}</span>
+      <span class="ar-ticker" aria-hidden="true"><span>${[0, 1].map(() => archiveAll().map((p) => `<i>${esc(SHORT[p.key] || p.title.split(":")[0])}</i>`).join("")).join("")}</span></span>
+    </a>
+  </div>
+</section>
+
 <section id="qr-raj" class="sec night built" aria-labelledby="qr-title">
   <div class="wrap">
-    ${frame("02", "Designed and built")}
+    ${frame("03", "Designed and built")}
     <div class="bt-intro">
       <img class="bt-icon reveal" src="${esc(withVer(built.icon))}" alt="" width="192" height="192" loading="lazy" decoding="async">
       <p class="bt-name reveal">${esc(built.name)}</p>
@@ -565,25 +584,6 @@ ${header("").replace('class="top"', 'class="top on-dark"')}
         <ul aria-label="Built with">${built.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       </li>
     </ul>
-  </div>
-</section>
-
-<section id="more" class="sec sec-tight">
-  <div class="wrap">
-    <div class="sec-head row">
-      <div>${frame("03", "Archive")}<h2 class="krona h2 reveal">More work, <em>${archiveAll().length} projects.</em></h2></div>
-      <p class="sec-lede reveal">Shorter client work, from two days to three months, plus concepts kept for range.</p>
-    </div>
-    <a class="ar-banner reveal" href="archive.html">
-      <span class="ar-copy">
-        <span class="label">${clientWork().length} client projects · ${concepts().length} concepts</span>
-        <strong class="krona">Payroll, ERP,<br>e-commerce and more</strong>
-        <span class="ar-sub">Sporfy · Rang Clothing · Myhhub · CustomerLabs · self-initiated</span>
-        <span class="ar-cta">Open the archive <i aria-hidden="true">→</i></span>
-      </span>
-      <span class="ar-deck" aria-hidden="true">${ARCHIVE_DECK.map((k) => archiveAll().find((p) => p.key === k)).filter(Boolean).map((p, i) => `<span class="ar-card" style="--i:${i}"><img ${pic("", `work/${thumb(p.cover)}`, "(max-width:700px) 50vw, 320px")} alt="" width="1200" height="900" loading="lazy" decoding="async"><b>${esc(SHORT[p.key] || p.title.split(":")[0])}</b></span>`).join("")}</span>
-      <span class="ar-ticker" aria-hidden="true"><span>${[0, 1].map(() => archiveAll().map((p) => `<i>${esc(SHORT[p.key] || p.title.split(":")[0])}</i>`).join("")).join("")}</span></span>
-    </a>
   </div>
 </section>
 
@@ -1078,7 +1078,7 @@ const SUMMARIES = {
   "sports-ecommerce": "A sports and fitness e-commerce storefront, designed in one week.",
   "next-messenger": "A concept for a cross-platform chat app for text, image, video and audio messages and stories.",
 };
-const ORDER = ["cyberdine", "titan", "steadfast", "payroll", "educonnect", "erp", "rang-clothing", "present-onboard", "sports-ecommerce", "redbus", "customerlabs", "m-music", "evento", "next-messenger", "slay"];
+const ORDER = ["cyberdine", "titan", "steadfast", "erp", "payroll", "educonnect", "rang-clothing", "present-onboard", "sports-ecommerce", "redbus", "customerlabs", "m-music", "evento", "next-messenger", "slay"];
 
 const fcPage = (key) => {
   const c = framerCases[key], r = "../";
@@ -1202,10 +1202,10 @@ ${header("")}
 <section class="wrap ax-hero-wrap">
   <div class="ax-hero">
     <div class="ax-copy">
-      <a class="ax-back" href="index.html#work"><span aria-hidden="true">←</span> The three flagship case studies</a>
+      <a class="ax-back" href="index.html#work"><span aria-hidden="true">←</span> The four flagship case studies</a>
       <p class="label ax-k">Archive · ${items.length} projects</p>
       <h1 class="krona ax-h1">Everything <em>else.</em></h1>
-      <p class="ax-lede">Shorter client work, from two days to three months, and concepts kept for range. Payroll, a sports ERP, e-commerce, healthcare onboarding and more.</p>
+      <p class="ax-lede">Shorter client work, from two days to three months, and concepts kept for range. Payroll, e-commerce, healthcare onboarding and more.</p>
       <dl class="ax-stats">
         <div><dt>${items.length}</dt><dd>projects</dd></div>
         <div><dt>${nClient}</dt><dd>client projects</dd></div>
@@ -1244,7 +1244,7 @@ ${header("")}
 <section class="wrap ax-end">
   <div class="ax-end-in">
     <p class="label">Start with the best</p>
-    <h2 class="krona">Three flagship <em>case studies.</em></h2>
+    <h2 class="krona">Four flagship <em>case studies.</em></h2>
     <ul>${homeFeatured.map((f) => `<li><a href="${esc(f.href)}">${f.logo ? `<img src="${esc(withVer(f.logo))}" alt="" loading="lazy" decoding="async">` : ""}<span><b>${esc(f.name)}</b><small>${esc(f.what)}</small></span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
   </div>
 </section>

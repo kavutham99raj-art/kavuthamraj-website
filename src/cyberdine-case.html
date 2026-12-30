@@ -574,11 +574,12 @@ html{scroll-behavior:smooth}
 .ds-type p{font-family:var(--dsf);color:#212121;line-height:1.25}
 .ds-type em{font:600 .78rem ui-monospace,SFMono-Regular,Menlo,monospace;font-style:normal;color:var(--m);text-align:right}
 .ds-comp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#captain-tipping,#order-status-bars{scroll-margin-top:28px}
 .ds-comp article{display:flex;flex-direction:column;gap:18px;padding:24px;border-radius:var(--rx);background:var(--c);border:1px solid rgba(20,26,21,.08);box-shadow:0 12px 24px -18px rgba(20,26,21,.22)}
 .ds-comp h3{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
 .ds-comp h3 small{display:block;margin-top:4px;font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--m)}
 .ds-stage{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:auto;padding:20px;border-radius:var(--rl);background:#F6F7F6;font-family:var(--dsf);color:#212121}
-.ds-stage.col{flex-direction:column;align-items:stretch}
+.ds-stage.col{flex-flow:column nowrap;align-items:stretch}
 .x-btn{display:inline-grid;place-items:center;min-width:120px;height:42px;padding:0 18px;border-radius:4px;font-size:.88rem;font-weight:600}
 .x-btn.pri{background:#179428;color:#fff}
 .x-btn.sec{background:#fff;color:#179428;box-shadow:inset 0 0 0 1.5px #179428}
@@ -608,8 +609,9 @@ html{scroll-behavior:smooth}
 .ds-rules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px;list-style:none}
 .ds-rules li{padding:20px 22px;border-radius:var(--rl);background:var(--ob);color:rgba(255,255,255,.72);font-size:.84rem;line-height:1.45}
 .ds-rules b{display:block;margin-bottom:6px;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:#fff}
-@media(max-width:960px){.ds-sw,.ds-sw.is-main,.ds-rules{grid-template-columns:repeat(2,1fr)}.ds-comp{grid-template-columns:1fr}.ds-type li{grid-template-columns:1fr;gap:6px}.ds-type em{text-align:left}}
-@media(max-width:560px){.ds-sw,.ds-sw.is-main{grid-template-columns:1fr 1fr;gap:10px}.ds-sw i,.ds-sw.is-main i{height:64px}.ds-sw div{padding:10px 12px 12px}.ds-sw small{font-size:.74rem}.ds-rules{grid-template-columns:1fr 1fr;gap:10px}.ds-stage{padding:14px}}
+@media(max-width:960px){.ds-sw,.ds-sw.is-main,.ds-rules{grid-template-columns:repeat(2,1fr)}.ds-comp{grid-template-columns:minmax(0,1fr)}.ds-type li{grid-template-columns:1fr;gap:6px}.ds-type em{text-align:left}}
+@media(max-width:560px){.ds-sw,.ds-sw.is-main{grid-template-columns:1fr 1fr;gap:10px}.ds-sw i,.ds-sw.is-main i{height:64px}.ds-sw div{padding:10px 12px 12px}.ds-sw small{font-size:.74rem}.ds-rules{grid-template-columns:1fr 1fr;gap:10px}.ds-stage{padding:14px}.ds-comp article{padding:18px}.x-item div{padding:10px}.x-item .x-step{gap:6px}}
+@media(max-width:360px){.x-item figure{width:52px;height:52px}}
 .ds-type li.ds-fam{padding:26px;background:#F6F7F6}.ds-type li.ds-fam p{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:600;letter-spacing:-.02em}
 
 /* ===== Empathy map: one persona at a time, photo in the centre, four pills, quotes on elbow lines ===== */
@@ -1583,7 +1585,7 @@ section .bg.g{padding:0;border:0;background:none;box-shadow:none;color:var(--m);
   <div class="ds-comp">
     <article><h3>Buttons<small>One filled action per screen, outline for the way back</small></h3>
       <div class="ds-stage"><span class="x-btn sec">Select More</span><span class="x-btn pri">Order Now</span><span class="x-btn dk">Add Tip</span></div></article>
-    <article><h3>Order status bars<small>Colour and words together, never colour alone</small></h3>
+    <article id="order-status-bars"><h3>Order status bars<small>Colour and words together, never colour alone</small></h3>
       <div class="ds-stage col" style="gap:6px"><span class="x-bar wait">Awaiting confirmation… <span>◌</span></span><span class="x-bar ok">✓ Approved</span><span class="x-bar no">Rejected</span></div></article>
     <article><h3>Dish card<small>Photo, tag, name, price and quantity in one row</small></h3>
       <div class="ds-stage col"><div class="x-item"><figure><span>Special</span></figure><div><b>Chicken Tikka</b><small>delicious Indian appetizer…</small><em>₹150</em></div><span class="x-step" style="align-self:center;padding-right:10px"><b>−</b>2<b>+</b></span></div></div></article>
@@ -1644,7 +1646,7 @@ section .bg.g{padding:0;border:0;background:none;box-shadow:none;color:var(--m);
       <div class="cap-box"><div class="cap-title">06 · Order Status <span>KOT Sync</span></div><div class="cap-desc">Real-time status banners (Awaiting confirmation, Approved, and Rejected with clear kitchen reasons).</div></div>
     </div>
 
-    <div class="hifi-item">
+    <div class="hifi-item" id="captain-tipping">
       <div class="ipf"><div class="ipb"><div class="ips"><img src="/work/cyberdine-case/images/z%20tip-750.webp" alt="Captain Tipping Screen"  width="750" height="1624" loading="lazy" decoding="async" /></div></div></div>
       <div class="cap-box"><div class="cap-title">07 · Captain Tipping <span>Cashless</span></div><div class="cap-desc">Dedicated bottom sheet featuring serving captain avatar (Manigandan) with one-tap digital tip addition.</div></div>
     </div>

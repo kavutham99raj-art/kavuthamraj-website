@@ -268,9 +268,9 @@ export const companies = [
 // "How I work": each claim points at the project that shows it.
 export const strengths = [
   { t: "Fix the system, not the ticket", d: "One complaint about one slow table became Titan's loading standard for every table and dashboard.", href: "work/titan.html", cta: "Titan" },
-  { t: "Design for the person on shift", d: "Captains said UPI tips were getting lost in the bill. A separate tip step now lets restaurants track them live.", href: "work/cyberdine.html#tips-payment-and-menus", cta: "Cyberdine" },
+  { t: "Design for the person on shift", d: "Captains said UPI tips were getting lost in the bill. A separate tip step now lets restaurants track them live.", href: "work/cyberdine.html#captain-tipping", cta: "Cyberdine" },
   { t: "Ship parts, not pictures", d: "A tokenized MUI v6 library, light and dark, that designers and developers both build from. The PM estimates it sped up delivery by ~25%.", href: "work/titan.html#the-design-system-behind-it", cta: "Design system" },
-  { t: "Accessible before anyone asks", d: "WCAG 2.1 AA notes in every handoff: focus order, ARIA labels, and status that never relies on colour alone.", href: "work/cyberdine.html#looking-back", cta: "Contrast audit" },
+  { t: "Accessible before anyone asks", d: "WCAG 2.1 AA notes in every handoff: focus order, ARIA labels, and status that never relies on colour alone.", href: "work/cyberdine.html#order-status-bars", cta: "Order status bars" },
 ];
 
 // Flagship work, strongest evidence first. `outcomes` also head each case page.
@@ -332,7 +332,7 @@ export const featured = [
   {
     key: "erp", accent: "#2F96E8", name: "Sporfy Tracker", what: "Mobile ERP for sports academies", how: "Payroll, attendance, fees, classes and slots in one phone app instead of a desktop.",
     logo: "logos/products/sporfy-tracker.png", meta: ["Sporfy", "Sports ERP", "Mobile"],
-    title: "Run the academy *from your pocket.*",
+    title: "Run the academy, sports & classes *from your pocket.*",
     text: "Payroll, attendance, fees, classes and slots were desk-bound ERP work. I rebuilt them as one mobile-first app for admins, trainers and staff, working under the CEO and CTO.",
     outcomes: [["Solo", "designer, from brief to developer handoff"], ["7", "ERP modules moved to mobile, payroll to lockers"], ["Live", "on Google Play as Sporfy Tracker"]],
     visual: { demo: "tracker", alt: "Sporfy Tracker on a phone: attendance checking in, fees and payroll bars filling, and today's slots and lockers booked" },
